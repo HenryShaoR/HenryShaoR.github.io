@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { type Project } from '../data/projects.tsx';
 import { ProjectSection } from './ProjectSection';
 import { ChevronLeft } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 /** Format "2024.10" → "Oct 2024" */
 function formatDate(d: string): string {
@@ -43,12 +44,9 @@ export function ProjectLayout({ project, children }: { project: Project; childre
         <div className="flex flex-col gap-6 opacity-0 animate-fade-in-up stagger-2">
           {/* Automatically inserted About section */}
           <ProjectSection title="About This Project">
-            {project.fullDescription.map((paragraph, i) => (
-              <p key={i} className="flex items-start gap-2">
-                <span className="text-primary mt-1">•</span>
-                <span>{paragraph}</span>
-              </p>
-            ))}
+            <div className="prose prose-sm sm:prose-base max-w-none prose-p:leading-relaxed prose-a:text-primary prose-a:no-underline hover:prose-a:underline">
+              <ReactMarkdown>{project.fullDescription}</ReactMarkdown>
+            </div>
           </ProjectSection>
 
           {/* Automatically inserted Skills section */}
