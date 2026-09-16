@@ -8,7 +8,7 @@ const navItems = [
   { to: '/hobbies', label: 'Hobbies' },
 ];
 
-export function Layout() {
+export function MainLayout() {
   return (
     <div className="min-h-screen flex flex-col max-w-3xl lg:max-w-5xl mx-auto">
       {/* ── Global background blobs ── */}

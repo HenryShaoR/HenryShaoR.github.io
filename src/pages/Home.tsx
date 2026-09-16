@@ -5,13 +5,13 @@ const skills = [
     icon: '🐍',
     title: 'Python',
     description:
-      'Building robust tools and applications with Python — from scripting to data-driven solutions.',
+      'Building robust tools and applications with Python - from scripting to data-driven solutions.',
   },
   {
     icon: '⚙️',
     title: 'System Programming',
     description:
-      'Low-level development close to hardware — performance-critical code, memory management, and OS internals.',
+      'Low-level development close to hardware - performance-critical code, memory management, and OS internals.',
   },
   {
     icon: '🧱',
@@ -23,7 +23,7 @@ const skills = [
     icon: '🌐',
     title: 'Full-stack Development',
     description:
-      'End-to-end web applications — from responsive front-ends to scalable back-end APIs and databases.',
+      'End-to-end web applications - from responsive front-ends to scalable back-end APIs and databases.',
   },
 ];
 

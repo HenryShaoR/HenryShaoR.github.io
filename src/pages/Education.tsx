@@ -1,5 +1,5 @@
 export function Education() {
-  type educationDataType = {
+  type Education = {
     school: string;
     degree: string;
     major?: string;
@@ -15,7 +15,7 @@ export function Education() {
     }[];
   }
 
-  const educationData: educationDataType[] = [
+  const educationData: Education[] = [
     {
       school: 'The University of Sydney',
       degree: 'Bachelor of Engineering Honours (Software)',
