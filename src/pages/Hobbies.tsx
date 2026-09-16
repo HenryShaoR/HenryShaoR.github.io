@@ -1,6 +1,6 @@
 export function Hobbies() {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16">
+    <div className="px-6 pt-24 pb-28">
       <h1 className="font-heading text-4xl font-bold text-text mb-4 opacity-0 animate-fade-in-up">
         Hobbies
       </h1>
