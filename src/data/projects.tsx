@@ -26,54 +26,122 @@ export const projects: Project[] = [
     slug: 'openworld',
     name: 'OpenWorld',
     startDate: '2026.08',
-    endDate: 'Present',
+    endDate: '2026.11',
     isSchool: true,
-    tags: ['React', 'Vite', 'TypeScript', 'FastAPI', 'PostgreSQL', 'S3', 'CI/CD', 'Redis'],
+    tags: [
+      'FastAPI',
+      'React 19',
+      'TypeScript',
+      'Google Gemini AI',
+      'PostgreSQL',
+      'Redis',
+      'Knowledge Graphs',
+      'MDX Editor',
+      'Docker',
+      'S3/R2',
+    ],
     shortDescription:
-      'An AI-assisted collaborative worldbuilding platform for game design — enabling users to create fictional worlds with generative AI, knowledge graphs, and community collaboration.',
-    fullDescription: `**OpenWorld** is a web-based platform that enables users to collaboratively create and expand fictional worlds for games, novels, and tabletop RPGs with the assistance of **generative AI**.
+      'An AI-powered collaborative worldbuilding platform featuring dynamic Gemini tool-calling proposals, structured entity knowledge graphs, version snapshot rollback, and rich MDX lore authoring.',
+    fullDescription: `**OpenWorld** is an AI-assisted collaborative worldbuilding platform designed for fiction authors, game designers, and tabletop RPG creators to collaboratively build, connect, and expand rich fictional universes.
 
-### Core Workflow
-World Creation → Entity Design (Characters, Nations, Locations) → **AI Content Generation** → Community Collaboration → World Expansion.
+### System Architecture
+The application is architected around a high-performance **FastAPI** asynchronous backend paired with a **React 19** and **Vite** frontend, using **PostgreSQL** with connection pooling (\`psycopg_pool\`) for relational entity storage and **Redis** for sliding-window session management and multi-tier rate limiting.
 
-### Key Features
-- **Generative AI Integration**: Based on existing content, AI generates related lore, character illustrations, equipment, and connected entities while maintaining strict world consistency.
-- **Collaborative Editing**: Creators can allow community contributions, with version control and permission management supporting massive collaborative worldbuilding.
-- **Knowledge Graphs**: Manages complex relationships between world entities, providing advanced search and visualisation capabilities.`,
+### Generative AI Tool-Calling & Review Pipeline
+- **Interactive Proposal Engine**: Powered by Google Gemini (\`google-genai\` SDK) using dynamic Function Calling schemas generated directly from Pydantic definitions.
+- **Non-Destructive Workflows**: Rather than directly mutating world state, AI actions return structured proposals (\`create_world\`, \`create_entity\`, \`batch_relation_creation\`, \`patch_world\`). Users can inspect, modify in the editor, or accept proposals individually or in batches.
+- **Batch Relationship Generation**: Generates 2–50 semantic relations in a single prompt with automated deduplication, directionality checks, and graph validation.
+
+### Knowledge Graphs & Version Control
+- **Entity Relationship Graphs**: Models complex, directed and non-directed semantic relationships between characters, factions, locations, and lore artifacts.
+- **Full Snapshot Versioning**: Granular snapshot version control across both worlds (\`/worlds/{id}/versions\`) and entities (\`/entities/{id}/versions\`), providing instant one-click rollback (\`/revert\`) and optimistic concurrency tokens.
+- **Collaborative Workspaces**: Role-based access control with in-app notifications for collaborator invitations, review requests, and role permissions.
+
+### Technical Implementation
+- **Frontend Lore Studio**: Rich Markdown/MDX authoring powered by \`@mdxeditor/editor\` with live preview and interactive UI components.
+- **Security & Caching**: Cookie-based session authentication with Redis sliding expiry (3600s), per-IP and per-email rate limiting, and S3-compatible (AWS S3 / Cloudflare R2) media storage with Pillow validation.
+- **Automated Testing**: Self-contained test suite with in-memory service fakes for isolated, deterministic execution.`,
     page: <OpenWorld />,
   },
   {
     slug: 'openbooks',
     name: 'OpenBooks',
     startDate: '2026.08',
-    endDate: 'Present',
+    endDate: '2026.11',
     isSchool: true,
-    tags: ['React', 'Vite', 'TypeScript', 'Spring Boot', 'Hibernate', 'PostgreSQL', 'Redis', 'MVC', 'Stripe API'],
+    tags: [
+      'Java 21',
+      'Spring Boot 4',
+      'GraphQL',
+      'React 19',
+      'TypeScript',
+      'Gemini AI',
+      'OpenAI',
+      'EPUB.js',
+      'Stripe API',
+      'Flyway',
+      'Testcontainers',
+      'Redis',
+    ],
     shortDescription:
-      'An online book shopping and used book selling platform — allowing users to buy brand-new or second-hand books and sell their own.',
-    fullDescription: `**OpenBooks** is a full-featured e-commerce platform for books, supporting both brand-new and second-hand book markets.
+      'A modern full-stack bookstore & review hub featuring Spring Boot 4, dual REST & GraphQL APIs, Gemini/OpenAI book discovery chatbots, in-browser EPUB reader, and camera barcode ISBN scanning.',
+    fullDescription: `**OpenBooks** is a full-scale online bookstore and literary review hub supporting new, second-hand, and digital e-book commerce, alongside community reviews, book borrowing, and dispute resolution.
 
-Users can seamlessly browse, purchase, and list their own books for sale. The platform features a complete, secure checkout flow powered by the **Stripe API**.
+*Role: Developer & Testing Lead — Led backend architecture design, AI integration, and automated testing engineering.*
 
-### Architecture
-Built with a **Spring Boot** backend following the robust MVC architecture. It utilizes **Hibernate ORM** for data persistence and **Redis** for high-performance caching and session management.`,
+### System Architecture
+The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offering a multi-paradigm API layer combining traditional **Spring MVC REST** endpoints with a flexible **Spring GraphQL** query service. Relational data is managed via **PostgreSQL** with **Flyway** schema migrations and **Hibernate/JPA**, backed by **Redis** for distributed caching and session state.
+
+### Key Features
+- **In-Browser Digital EPUB Reader**: Integrated reader powered by \`epubjs\`, allowing users to read purchased or borrowed e-books directly in the web browser with custom typography and reading controls.
+- **Camera-Based ISBN & QR Scanner**: Real-time barcode and QR code recognition via \`html5-qrcode\`, allowing sellers to scan physical book ISBNs for instant catalog autofill.
+- **Dual AI Literary Chatbot**: Intelligent book discovery engine integrating both **Google Gemini GenAI SDK** and **OpenAI Java SDK** to recommend books based on natural language queries, reader preferences, and thematic prompts.
+- **Comprehensive E-Commerce Flow**: Full shopping cart, order history, book borrowing mechanics, and secure payment processing via **Stripe Java SDK (v34)** with automated webhook transaction recovery.
+- **Administrative Ticket System**: Dedicated dispute resolution workflow for return requests, sell approvals, user moderation, and inventory management.
+
+### Testing & Engineering Standards
+- **Integration Testing with Testcontainers**: Automated test suite utilizing **Testcontainers PostgreSQL** to run end-to-end database tests against real containerized PostgreSQL instances.
+- **Quality Metrics**: Full test automation using JUnit 5 and **JaCoCo** code coverage reporting.
+- **Security**: Time-based One-Time Password (TOTP 2FA) multi-factor authentication (\`dev.samstevens.totp\`) and role-based access control.`,
     page: <OpenBooks />,
   },
   {
     slug: 'unitrade',
     name: 'UniTrade',
     startDate: '2026.08',
-    endDate: 'Present',
+    endDate: '2026.11',
     isSchool: true,
-    tags: ['React', 'Vite', 'TypeScript', 'Django', 'ORM', 'PostgreSQL', 'Redis', 'MVT', 'Stripe API'],
+    tags: [
+      'Django',
+      'Django Channels',
+      'Celery',
+      'React 19',
+      'TypeScript',
+      'WebSockets',
+      'Redis',
+      'Stripe Connect',
+      'PostgreSQL',
+      'Docker',
+      'TOTP 2FA',
+      'Nginx',
+    ],
     shortDescription:
-      'An online second-hand trading platform for university students — featuring student identity verification and a user-based appealing system.',
-    fullDescription: `**UniTrade** is a peer-to-peer marketplace designed specifically for university students to safely buy and sell second-hand items.
+      'A secure campus second-hand marketplace powered by Django Channels WebSockets, Celery background workers, Stripe Connect escrow payments, and TOTP 2FA.',
+    fullDescription: `**UniTrade** (UniMarket) is a peer-to-peer campus marketplace designed specifically for university students to securely buy, sell, and trade textbooks, electronics, and dorm essentials.
 
-To ensure trust within the community, the platform features strict **student identity verification**. Furthermore, it implements a decentralised **user-based appealing system** rather than relying on traditional centralised admin moderation.
+### System Architecture
+Built with a modular **Django** backend organized into nine domain services (\`accounts\`, \`totp\`, \`storage\`, \`catalog\`, \`chat\`, \`core\`, \`payments\`, \`orders\`, \`moderation\`) and a modern **React 19** / **Tailwind CSS v4** frontend.
 
-### Tech Stack
-Built with **Django** following the MVT pattern. It leverages ORM for robust database interactions, **Redis** for caching, and the **Stripe API** for secure, seamless payments.`,
+### Real-Time Chat & Asynchronous Infrastructure
+- **Real-Time Messaging**: Built on **Django Channels** and **ASGI (Daphne)** over Redis channel layers (\`CHANNEL_REDIS_URL\`), enabling low-latency buyer-seller chat, live negotiation, and instant offer updates.
+- **Background Task Workers**: **Celery** workers backed by Redis handle time-sensitive tasks, including order reservation timeouts, transactional email verification, and automated notification dispatch.
+- **Order Reservation State Machine**: Implements automated 120-minute reservation locks on checkout to prevent double-selling while releasing uncompleted inventory automatically via Celery countdown timers.
+
+### Security, Payments & Governance
+- **Student Verification & TOTP 2FA**: Strict university email verification (.edu) with timed verification tokens, paired with Time-based One-Time Password (TOTP) two-factor authentication and QR code setup.
+- **Stripe Connect Marketplace**: Full integration with Stripe Connect marketplace architecture, managing payment holds, platform application fees, and secure seller balance transfers.
+- **Decentralized Community Moderation**: User-driven reporting and dispute appeal mechanism allowing community dispute reviews rather than relying solely on centralized administrators.
+- **Production DevOps**: Fully containerized with Docker Compose; production deployment orchestrated with host **Nginx** reverse proxying static assets and proxying WebSocket traffic.`,
     page: <UniTrade />,
   },
   {
@@ -91,7 +159,7 @@ Built with **Django** following the MVT pattern. It leverages ORM for robust dat
 The site was designed with a **minimalist light aesthetic**, heavily featuring modern UI trends like glassmorphism effects and smooth, staggered animations. The background features dynamic, floating mesh blobs that give the site an organic feel.
 
 Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwind CSS v4**.`,
-    page: <PersonalWebsite />
+    page: <PersonalWebsite />,
   },
   {
     slug: 'lima',
@@ -99,19 +167,41 @@ Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwi
     startDate: '2025.01',
     endDate: '2026.01',
     isSchool: false,
-    tags: ['React', 'TypeScript', 'Tailwind CSS', 'Express.js', 'PostgreSQL', 'Supabase', 'AWS S3', 'AWS EC2', 'CI/CD', 'SSO/OAuth'],
+    tags: [
+      'Google Gemini Live',
+      'OpenAI Realtime',
+      'React',
+      'TypeScript',
+      'Express.js',
+      'Supabase',
+      'AWS Elastic Beanstalk',
+      'Cloudflare Pages',
+      'WebAssembly/FFmpeg',
+      'SAML 2.0 SSO',
+      'Recharts',
+      'Redis',
+    ],
     shortDescription:
-      'An AI-assisted online language learning platform — helping students improve speaking skills while enabling teachers to monitor progress, with clients in Australia and overseas.',
-    fullDescription: `**Lima** is an AI-powered educational platform that helps students improve their speaking skills and enables teachers to monitor student progress in real-time, currently serving clients in Australia and overseas.
+      'An enterprise AI speaking and assessment platform with Gemini Live / OpenAI Realtime voice engines, CEFR examination rubrics, Recharts analytics, and automated rollback CI/CD.',
+    fullDescription: `**Lima** is an enterprise AI-assisted language learning and assessment platform delivering real-time interactive spoken dialogue training and CEFR-aligned examinations for international schools and language institutes worldwide.
 
-I co-founded and led the full-stack development of this application.
+*Role: Co-Founder & Full-Stack Lead — Architected the real-time AI audio pipeline, assessment framework, database schema, and automated cloud infrastructure.*
 
-### Key Contributions
-- **Full-Stack Development**: Built the responsive frontend using **React.js**, **TypeScript**, and **Tailwind CSS**, and developed the backend using **Express.js** and **JavaScript**.
-- **Database Architecture**: Designed and implemented the robust **PostgreSQL** database schema to manage users, authentication, and file metadata using **Supabase**.
-- **DevOps & CI/CD**: Set up a **CI/CD** pipeline with **GitHub Actions** to automate testing and deployment to **Cloudflare Pages** and an **AWS EC2** instance.
-- **Authentication**: Integrated **Single Sign-On (SSO)** with multiple **OAuth** providers to accelerate user logins.`,
-    page: <Lima />
+### Multimodal Real-Time AI Audio Pipeline
+- **Real-Time Conversational AI**: Direct integration with **Google Gemini Live** (\`@google/genai\`) and **OpenAI Realtime API** for low-latency, natural conversational speaking practice with dynamic audio streaming.
+- **Client & Server Audio Processing**: In-browser audio capture with \`MixedAudioRecorder\`, WebAssembly-based FFmpeg (\`@ffmpeg/ffmpeg\`) for client-side resampling, and server-side conversion via \`fluent-ffmpeg\`.
+- **Interactive 3D Visualizer**: Custom 3D WebGL reactive visualizer orb (\`Orb.tsx\` using \`ogl\`) that dynamically responds to microphone amplitude, user speech cadence, and AI speaking states.
+
+### Examination Engine & Pedagogical Analytics
+- **CEFR-Aligned Assessment Hub**: End-to-end examination engine evaluating Speaking, Listening, Reading, and Writing against international CEFR criteria with rubric-driven automated feedback.
+- **Teacher Copilot**: AI-assisted lesson planning panel (\`TeacherCopilotPlanningChat\`) that generates personalized curriculum suggestions and homework tasks based on class performance.
+- **Visual Analytics Dashboard**: Comprehensive learning metrics visualized via **Recharts**, including CEFR progression trajectories, multi-dimensional skill radars, error taxonomy trends, and cohort score distributions.
+
+### Enterprise Identity, DevOps & Zero-Downtime Rollback
+- **Enterprise SAML 2.0 & OAuth**: Single Sign-On integration supporting institutional school federation login via SAML 2.0 (\`@node-saml/passport-saml\`) and Supabase Auth.
+- **Internationalization (i18n)**: Native multilingual support across English, Hebrew, Russian, and Chinese (with automated Traditional/Simplified conversion via \`opencc-js\`).
+- **Resilient CI/CD Pipeline**: GitHub Actions workflow deploying frontend assets to **Cloudflare Pages** and backend to **AWS Elastic Beanstalk** using AWS OIDC. Features an automated two-tier rollback mechanism that instantly triggers Cloudflare API rollbacks and EB environment version rollbacks if health checks fail.`,
+    page: <Lima />,
   },
   {
     slug: 'mushroom-detection',
@@ -119,15 +209,30 @@ I co-founded and led the full-stack development of this application.
     startDate: '2025.03',
     endDate: '2025.05',
     isSchool: true,
-    tags: ['Python', 'YOLOv8', 'Logistic Regression', 'Random Forest', 'Computer Vision'],
+    tags: [
+      'PyTorch',
+      'Ultralytics YOLOv8',
+      'Computer Vision',
+      'Scikit-learn',
+      'OpenCV',
+      'Pandas',
+      'CUDA',
+      'Python',
+      'Machine Learning',
+    ],
     shortDescription:
-      'Fine-tuned YOLOv8 models for fungi species detection and classification, verified with logistic regression and random forest against non-visible attributes.',
-    fullDescription: `An AI computer vision project focused on accurately detecting and classifying various fungi species from images.
+      'A three-pillar computer vision and ML pipeline combining fine-tuned YOLOv8 object detection, species classification, and tabular toxicity verification.',
+    fullDescription: `**Mushroom Detection & Classification** is an end-to-end machine learning and computer vision pipeline designed to locate wild fungi in natural imagery, classify their species, and verify toxicity through botanical attributes.
 
-### Model Architecture
-I fine-tuned **YOLOv8** detection and classification models to process the visual data. 
+### Three-Pillar Machine Learning Pipeline
+1. **Object Detection (\`model_det\`)**: Fine-tuned **Ultralytics YOLOv8** detection model (\`det.pt\`) that locates mushroom caps in field photographs. Crucially, the model was trained with negative background sampling (incorporating extensive datasets of tree bark, soil textures, and plant leaves) to suppress false positives in dense woodland environments.
+2. **Species Classification (\`model_cls\`)**: Fine-tuned **YOLOv8** classification model (\`cls.pt\`) trained on multi-class fungi imagery to identify specific taxonomic species.
+3. **Attribute Edibility Verification (\`model_lr\`)**: Tabular machine learning model built with **scikit-learn** and trained on the UCI Mushroom dataset. Validates non-visible morphological attributes (odor, gill attachment, spore print color, habitat) to provide critical safety verification against toxicity.
 
-To improve overall classification reliability, I used **logistic regression** and **random forest classifiers** to verify visual clues against non-visible attributes (such as odour and environmental context).`,
+### Technical Implementation
+- **Deep Learning Frameworks**: Built using **Python 3**, **PyTorch 2.9** with CUDA 13 GPU acceleration, and **Ultralytics YOLOv8**.
+- **Data Engineering**: Automated image cleaning, YOLO format bounding box conversion, and feature normalization using **OpenCV (\`opencv-python\`)**, **Pandas**, and **NumPy**.
+- **Model Deployment**: Model serialization using Joblib and Cloudpickle, with pretrained weights published via GitHub Releases.`,
     page: <MushroomDetection />,
   },
   {
@@ -136,19 +241,36 @@ To improve overall classification reliability, I used **logistic regression** an
     startDate: '2024.10',
     endDate: '2025.02',
     isSchool: false,
-    tags: ['React', 'Vite', 'TypeScript', 'Express.js', 'MongoDB', 'WebSocket'],
+    tags: [
+      'React',
+      'TypeScript',
+      'Express.js 5',
+      'MongoDB',
+      'WebSockets',
+      'Tailwind CSS',
+      'Jest',
+      'Supertest',
+      'Zod',
+      'Vite',
+    ],
     shortDescription:
-      'An online book reading and publishing platform — a first full-stack project where users can write their own books/articles or read others\' work.',
-    fullDescription: `**OAText** is an online book reading and publishing platform where users can seamlessly write their own books or articles, read others' work, and engage in real-time chat.
+      'A full-stack reading and publishing platform featuring an authoring studio with client-side image compression, real-time WebSocket chatrooms, and Express 5 REST APIs.',
+    fullDescription: `**OAText** is an online reading, writing, and community publishing platform where authors can compose and publish original literature, and readers can bookmark stories and interact via real-time chatrooms.
 
-This project was my first major foray into full-stack web development.
+### Architecture & System Overview
+Built as a decoupled client/server architecture orchestrated via a unified top-level \`Makefile\` (\`make -j2\`), connecting a **React 18** / **TypeScript** frontend with a modern **Express 5.0** and **MongoDB** backend.
 
-### Technical Implementation
-- **Frontend**: Developed a responsive and intuitive user interface using **TypeScript**, **React.js**, and **Tailwind CSS**.
-- **Backend APIs**: Implemented robust RESTful APIs using **Express.js** to handle complex user interactions and business logic.
-- **Real-Time Features**: Integrated **WebSocket (WS)** to enable real-time messaging and low-latency communication between readers.
-- **Database**: Designed and managed a NoSQL **MongoDB** schema, ensuring highly efficient data storage and retrieval.`,
-    page: <OAText />
+### Key Capabilities
+- **Authoring Studio**: Dedicated publishing interface (\`WritingPage\`) allowing authors to draft multi-chapter works, categorize by genres, and upload cover artwork with automatic client-side compression via \`browser-image-compression\`.
+- **Reader Hub**: Personalized library management (\`LibraryPage\`, \`ReadingPage\`) with saved bookmarks, configurable reading typography, and paginated chapter navigation.
+- **Real-Time Community Chat**: Built with native WebSockets (\`ws\` on the backend, custom \`WebSocketContext\` on the frontend) providing persistent chatrooms, instant messaging between readers, and live discussion.
+- **Account Security**: Secure authentication flow with custom CAPTCHA verification, email verification tokens, encrypted session cookies (\`crypto-js\`), and Zod schema validation.
+
+### Engineering & Quality Assurance
+- **Express 5 REST APIs**: Modular service routing separating articles, chatrooms, user accounts, and email verification.
+- **Comprehensive API & Data Dictionaries**: Includes complete system specifications documented in \`OAText API Dictionary.xlsx\` and \`OAText Data Dictionary.xlsx\`.
+- **Automated Testing Suite**: Unit and integration test coverage implemented using **Jest 29**, Babel, and **Supertest**.`,
+    page: <OAText />,
   },
   {
     slug: 'citadel-game',
@@ -156,13 +278,32 @@ This project was my first major foray into full-stack web development.
     startDate: '2025.09',
     endDate: '2025.10',
     isSchool: true,
-    tags: ['Java', 'OOP', 'Game Development'],
+    tags: [
+      'Java',
+      'OOP',
+      'Design Patterns',
+      'JSON Serialization',
+      'Game AI',
+      'Gradle',
+      'UML Modeling',
+    ],
     shortDescription:
-      'A Java-based Citadel game developed as part of an INFO1113 assignment, featuring an implemented computer player algorithm.',
-    fullDescription: `A Java-based implementation of the popular **Citadel** board game, developed as a major component of an INFO1113 assignment.
+      'A Java-based Citadels board game featuring polymorphic character & district hierarchies, GameObject JSON state save/load serialization, and heuristic AI players.',
+    fullDescription: `**Citadel Game** is a complete Java software implementation of the classic *Citadels* strategy board game, developed with an emphasis on Object-Oriented Programming (OOP) principles, clean software design patterns, and automated testing.
 
-The game was designed from the ground up strictly utilizing **Object-Oriented Programming (OOP)** principles. It features a complete single-player experience with a custom **computer player algorithm** that allows users to play against a challenging AI opponent.`,
-    page: <CitadelGame />
+### Software Architecture & Design Patterns
+- **\`GameObject\` Serialization Interface**: Implements a uniform state serialization contract (\`exportJSON()\`, \`loadJSON(JSONObject)\`, \`generateStub()\`) across all game entities. Enables full game state saving and restoring to and from structured JSON files, supporting mid-round session persistence.
+- **Polymorphic Card Hierarchy**: Abstract \`Card\` superclass extended by:
+  - \`DistrictCard\`: Color classifications (Noble, Religious, Trade, Military, Unique), construction gold costs, and unique purple district ability mechanics (such as the Museum with card-tucking counters, Laboratory, and Smithy).
+  - \`CharacterCard\`: 8 sequential rank roles with turn abilities (Rank 1 Assassin, Rank 2 Thief, Rank 3 Magician, Rank 4 King, Rank 5 Bishop, Rank 6 Merchant, Rank 7 Architect, Rank 8 Warlord).
+- **Polymorphic Player Hierarchy**: Abstract \`Player\` class extended by:
+  - \`HumanPlayer\`: Interactive command-line interface handling turn commands (\`build\`, \`action\`, \`info\`, \`end\`).
+  - \`ComputerPlayer\`: Autonomous rule-based AI heuristic engine that analyzes player scores, hand sizes, and gold reserves to draft optimal character roles, prioritize district construction, and target leading opponents.
+
+### Rules Engine & Build Automation
+- **End-Game Scoring & Rules Engine**: Accurate scoring calculation evaluating base district costs, complete city bonuses (first finisher vs subsequent finishers), and all-five-colors diversity bonuses.
+- **Build & Quality Engineering**: Managed via **Gradle** with automated test suites verifying edge-case rule enforcement and character interactions; architectural modeling verified via comprehensive UML class and sequence diagrams.`,
+    page: <CitadelGame />,
   },
   {
     slug: 'pointerpro-animate-service',
@@ -170,17 +311,32 @@ The game was designed from the ground up strictly utilizing **Object-Oriented Pr
     startDate: '2026.04',
     endDate: '2026.06',
     isSchool: true,
-    tags: ['C', 'IPC', 'Concurrency', 'Memory Management'],
+    tags: [
+      'C',
+      'POSIX Threads',
+      'IPC / Named Pipes',
+      'Thread Pool',
+      'Systems Programming',
+      'Valgrind',
+    ],
     shortDescription:
-      'A C-based concurrent program allowing multiple clients to work on the same canvas simultaneously.',
-    fullDescription: `Developed as part of a COMP2017 assignment, **PointerPro Animate Service** is a highly concurrent C-based program that allows multiple clients to work on the same shared canvas simultaneously.
+      'A high-performance concurrent C animation server featuring bidirectional FIFO IPC, custom worker thread pool, custom promise state machine, and libanimate MP4 rendering.',
+    fullDescription: `**PointerPro Animate Service** is a high-performance concurrent client-server animation engine written in C, allowing multiple concurrent client processes to collaborate on a shared graphics canvas in real time.
 
-### Systems Programming
-This project heavily involved practicing and implementing core low-level system programming concepts, including:
-- **Inter-Process Communication (IPC)**
-- **Mutexes and Semaphores** for thread safety
-- **Manual Memory Management** and pointer arithmetic`,
-    page: <PointerProAnimateService />
+### Low-Level Systems Architecture
+- **Bidirectional Inter-Process Communication (IPC)**: Engineered with **Linux Named Pipes (FIFOs)** using custom protocol channels (\`c2s\` client-to-server and \`s2c\` server-to-client) per connected client session, managed through dedicated file descriptor tracking.
+- **Custom POSIX Thread Pool**: Built from scratch using \`pthread_mutex_t\` and \`pthread_cond_t\` condition variables to dispatch incoming client drawing operations across worker threads without blocking communication threads.
+- **Custom Promise State Machine**: Implements an asynchronous promise state transition system (\`enum promise_state { PENDING, RUNNING, EFFECTIVE, RESOLVED }\`) to handle deferred command execution and cross-client synchronization.
+
+### Graphics Canvas & Synchronization
+- **Multi-Layered Shared Canvas**: Thread-safe canvas data structure managing coordinate-based sprite placement, layer reordering, and multi-user modifications.
+- **Barrier Synchronization**: Utilizes execution barriers (\`barrier_issued\`) to coordinate atomic frame rendering across concurrent editors, preventing race conditions during canvas modifications.
+- **Video Rendering with \`libanimate\`**: Integrates with the \`libanimate\` library to rasterize sprite frames and encode finished animations into MP4 video outputs.
+
+### Systems Rigor & Memory Safety
+- **Signal Handling & Graceful Teardown**: Intercepts \`SIGINT\` and \`SIGTERM\` signals via \`server_shutdown.c\` to unlink named pipes, gracefully terminate worker threads, and deallocate all heap structures.
+- **Zero Memory Leaks**: Enforces strict memory management with custom doubly linked lists and pointer arithmetic, verified leak-free under **Valgrind** with compilation under \`-Wall -Wextra\`.`,
+    page: <PointerProAnimateService />,
   },
 ];
 
