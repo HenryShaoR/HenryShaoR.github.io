@@ -2,46 +2,39 @@
 @plugin "@tailwindcss/typography";
 
 /* ============================================
-   Theme: Custom Design Tokens & Animations
+   Theme: Design Tokens & Animations
    ============================================ */
 @theme {
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-heading: 'Geist', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Soft Blue / Indigo Palette */
-  --color-primary: hsl(228, 45%, 55%);
-  --color-primary-light: hsl(228, 50%, 68%);
-  --color-primary-dark: hsl(228, 45%, 42%);
-  --color-accent: hsl(218, 50%, 62%);
-  --color-accent-light: hsl(218, 50%, 80%);
+  /* Restrained indigo accent */
+  --color-primary: hsl(228, 52%, 52%);
+  --color-primary-light: hsl(228, 60%, 70%);
+  --color-primary-dark: hsl(228, 50%, 40%);
+  --color-primary-soft: hsl(228, 70%, 96%);
 
-  --color-bg: hsl(225, 20%, 97.5%);
-  --color-bg-alt: hsl(225, 15%, 94%);
+  /* Neutrals */
+  --color-bg: hsl(220, 20%, 97.5%);
+  --color-bg-alt: hsl(220, 16%, 94%);
   --color-surface: hsl(0, 0%, 100%);
-  --color-surface-hover: hsl(225, 18%, 96%);
+  --color-surface-hover: hsl(220, 16%, 95.5%);
 
-  --color-text: hsl(225, 25%, 14%);
-  --color-text-secondary: hsl(225, 12%, 46%);
-  --color-text-tertiary: hsl(225, 8%, 62%);
+  --color-text: hsl(222, 22%, 12%);
+  --color-text-secondary: hsl(222, 10%, 38%);
+  --color-text-tertiary: hsl(222, 8%, 56%);
 
-  --color-border: hsl(225, 14%, 89%);
-  --color-border-hover: hsl(225, 18%, 78%);
+  --color-border: hsl(220, 14%, 89%);
+  --color-border-hover: hsl(220, 14%, 78%);
 
-  --color-glow: hsl(220, 60%, 65% / 0.2);
-  --color-glass: hsl(0, 0%, 100% / 0.72);
-  --color-glass-border: hsl(225, 18%, 90% / 0.6);
-
-  /* Decorative mesh blobs */
-  --color-mesh-1: hsl(218, 55%, 91%);
-  --color-mesh-2: hsl(245, 40%, 93%);
-  --color-mesh-3: hsl(200, 38%, 93%);
+  --color-glass: hsl(0 0% 100% / 0.6);
+  --color-glass-strong: hsl(0 0% 100% / 0.85);
+  --color-glass-border: hsl(220 14% 85% / 0.7);
 
   /* Animations */
-  --animate-fade-in: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-fade-in-up: fade-in-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-float: float 8s ease-in-out infinite;
-  --animate-float-alt: float-alt 11s ease-in-out infinite;
-  --animate-float-slow: float-slow 14s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-fade-in-up: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
   @keyframes fade-in {
     from {
@@ -56,68 +49,12 @@
   @keyframes fade-in-up {
     from {
       opacity: 0;
-      transform: translateY(18px);
+      transform: translateY(8px);
     }
 
     to {
       opacity: 1;
       transform: translateY(0);
-    }
-  }
-
-  @keyframes float {
-
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1);
-    }
-
-    33% {
-      transform: translate(10px, -14px) scale(1.04);
-    }
-
-    66% {
-      transform: translate(-8px, 10px) scale(0.96);
-    }
-  }
-
-  @keyframes float-alt {
-
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1);
-    }
-
-    25% {
-      transform: translate(-12px, -8px) scale(1.05);
-    }
-
-    50% {
-      transform: translate(6px, 14px) scale(0.95);
-    }
-
-    75% {
-      transform: translate(14px, -4px) scale(1.02);
-    }
-  }
-
-  @keyframes float-slow {
-
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1) rotate(0deg);
-    }
-
-    30% {
-      transform: translate(6px, -10px) scale(1.06) rotate(3deg);
-    }
-
-    60% {
-      transform: translate(-10px, 6px) scale(0.94) rotate(-2deg);
-    }
-
-    80% {
-      transform: translate(4px, 12px) scale(1.02) rotate(1deg);
     }
   }
 }
@@ -129,6 +66,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -137,6 +75,7 @@ body {
   color: var(--color-text);
   min-height: 100vh;
   line-height: 1.6;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
 h1,
@@ -146,6 +85,18 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: hsl(228 60% 85% / 0.6);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 /* ============================================
@@ -155,46 +106,89 @@ h6 {
 /* Glass effect */
 .glass {
   background: var(--color-glass);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
   border: 1px solid var(--color-glass-border);
 }
 
-/* Subtle glow on hover */
-.glow-hover {
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+/* Card base: soft surface with border + shadow hover (no scaling) */
+.card {
+  background: hsl(0 0% 100% / 0.7);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-.glow-hover:hover {
-  box-shadow: 0 0 24px var(--color-glow), 0 4px 14px hsl(0 0% 0% / 0.04);
-  transform: translateY(-2px) scale(1.01);
+.card-hover:hover {
+  border-color: var(--color-border-hover);
+  background: hsl(0 0% 100% / 0.95);
+  box-shadow: 0 1px 2px hsl(222 30% 20% / 0.04), 0 8px 24px -8px hsl(222 30% 20% / 0.1);
+}
+
+/* Small uppercase mono label */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
 }
 
 /* Staggered animation delays */
 .stagger-1 {
-  animation-delay: 0.1s;
+  animation-delay: 60ms;
 }
 
 .stagger-2 {
-  animation-delay: 0.2s;
+  animation-delay: 120ms;
 }
 
 .stagger-3 {
-  animation-delay: 0.3s;
+  animation-delay: 180ms;
 }
 
 .stagger-4 {
-  animation-delay: 0.4s;
+  animation-delay: 240ms;
 }
 
 .stagger-5 {
-  animation-delay: 0.5s;
+  animation-delay: 300ms;
 }
 
 .stagger-6 {
-  animation-delay: 0.6s;
+  animation-delay: 360ms;
 }
 
 .stagger-7 {
-  animation-delay: 0.7s;
+  animation-delay: 420ms;
+}
+
+/* ============================================
+   Background
+   ============================================ */
+.bg-dot-grid {
+  background-image: radial-gradient(hsl(222 20% 28% / 0.55) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image:
+    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(0 0 0 / 1) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 70% at 50% 30%, rgb(0 0 0 / 0.28) 30%, transparent 85%);
+  -webkit-mask-image:
+    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(0 0 0 / 1) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 70% at 50% 30%, rgb(0 0 0 / 0.28) 30%, transparent 85%);
+}
+
+/* ============================================
+   Reduced motion
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

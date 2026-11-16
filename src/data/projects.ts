@@ -1,15 +1,3 @@
-import { OpenWorld } from '../pages/projects/OpenWorld';
-import { OpenBooks } from '../pages/projects/OpenBooks';
-import { UniTrade } from '../pages/projects/UniTrade';
-import { PersonalWebsite } from '../pages/projects/PersonalWebsite';
-import { Lima } from '../pages/projects/Lima';
-import { MushroomDetection } from '../pages/projects/MushroomDetection';
-import { OAText } from '../pages/projects/OAText';
-import { CitadelGame } from '../pages/projects/CitadelGame';
-import { PointerProAnimateService } from '../pages/projects/PointerProAnimateService';
-import { WeedDetection } from '../pages/projects/WeedDetection';
-import type { ReactNode } from 'react';
-
 export type Project = {
   slug: string;
   name: string;
@@ -19,7 +7,9 @@ export type Project = {
   tags: string[];
   shortDescription: string;
   fullDescription: string;
-  page: ReactNode;
+  role?: string;
+  githubUrl?: string;
+  demoUrl?: string;
 };
 
 export const projects: Project[] = [
@@ -45,13 +35,15 @@ export const projects: Project[] = [
       'An AI-powered collaborative worldbuilding platform featuring dynamic Gemini tool-calling proposals, structured entity knowledge graphs, version snapshot rollback, and rich MDX lore authoring.',
     fullDescription: `**OpenWorld** is an AI-assisted collaborative worldbuilding platform designed for fiction authors, game designers, and tabletop RPG creators to collaboratively build, connect, and expand rich fictional universes.
 
+As Technical Lead and Project Manager, I coordinated technical integration and releases, architected the backend infrastructure, caching, and access-control layer, and led pull-request code reviews across a seven-person team.
+
 ### System Architecture
 The application is architected around a high-performance **FastAPI** asynchronous backend paired with a **React 19** and **Vite** frontend, using **PostgreSQL** with connection pooling (\`psycopg_pool\`) for relational entity storage and **Redis** for sliding-window session management and multi-tier rate limiting.
 
 ### Generative AI Tool-Calling & Review Pipeline
 - **Interactive Proposal Engine**: Powered by Google Gemini (\`google-genai\` SDK) using dynamic Function Calling schemas generated directly from Pydantic definitions.
 - **Non-Destructive Workflows**: Rather than directly mutating world state, AI actions return structured proposals (\`create_world\`, \`create_entity\`, \`batch_relation_creation\`, \`patch_world\`). Users can inspect, modify in the editor, or accept proposals individually or in batches.
-- **Batch Relationship Generation**: Generates 2–50 semantic relations in a single prompt with automated deduplication, directionality checks, and graph validation.
+- **Batch Relationship Generation**: Generates 2-50 semantic relations in a single prompt with automated deduplication, directionality checks, and graph validation.
 
 ### Knowledge Graphs & Version Control
 - **Entity Relationship Graphs**: Models complex, directed and non-directed semantic relationships between characters, factions, locations, and lore artifacts.
@@ -62,7 +54,8 @@ The application is architected around a high-performance **FastAPI** asynchronou
 - **Frontend Lore Studio**: Rich Markdown/MDX authoring powered by \`@mdxeditor/editor\` with live preview and interactive UI components.
 - **Security & Caching**: Cookie-based session authentication with Redis sliding expiry (3600s), per-IP and per-email rate limiting, and S3-compatible (AWS S3 / Cloudflare R2) media storage with Pillow validation.
 - **Automated Testing**: Self-contained test suite with in-memory service fakes for isolated, deterministic execution.`,
-    page: <OpenWorld />,
+    role: 'Technical Lead & Project Manager',
+    githubUrl: 'https://github.com/HenryShaoR/SOFT3888',
   },
   {
     slug: 'openbooks',
@@ -88,7 +81,7 @@ The application is architected around a high-performance **FastAPI** asynchronou
       'A modern full-stack bookstore & review hub featuring Spring Boot 4, dual REST & GraphQL APIs, Gemini/OpenAI book discovery chatbots, in-browser EPUB reader, and camera barcode ISBN scanning.',
     fullDescription: `**OpenBooks** is a full-scale online bookstore and literary review hub supporting new, second-hand, and digital e-book commerce, alongside community reviews, book borrowing, and dispute resolution.
 
-*Role: Developer & Testing Lead — Led backend architecture design, AI integration, and automated testing engineering.*
+As Developer and Testing Lead, I led the backend architecture design, dual AI chatbot integration, Stripe checkout recovery workflows, and automated Testcontainers integration testing.
 
 ### System Architecture
 The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offering a multi-paradigm API layer combining traditional **Spring MVC REST** endpoints with a flexible **Spring GraphQL** query service. Relational data is managed via **PostgreSQL** with **Flyway** schema migrations and **Hibernate/JPA**, backed by **Redis** for distributed caching and session state.
@@ -104,7 +97,8 @@ The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offerin
 - **Integration Testing with Testcontainers**: Automated test suite utilizing **Testcontainers PostgreSQL** to run end-to-end database tests against real containerized PostgreSQL instances.
 - **Quality Metrics**: Full test automation using JUnit 5 and **JaCoCo** code coverage reporting.
 - **Security**: Time-based One-Time Password (TOTP 2FA) multi-factor authentication (\`dev.samstevens.totp\`) and role-based access control.`,
-    page: <OpenBooks />,
+    role: 'Developer & Testing Lead',
+    githubUrl: 'https://github.com/HenryShaoR/ELEC5619',
   },
   {
     slug: 'unitrade',
@@ -130,6 +124,8 @@ The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offerin
       'A secure campus second-hand marketplace powered by Django Channels WebSockets, Celery background workers, Stripe Connect escrow payments, and TOTP 2FA.',
     fullDescription: `**UniTrade** (UniMarket) is a peer-to-peer campus marketplace designed specifically for university students to securely buy, sell, and trade textbooks, electronics, and dorm essentials.
 
+As Technical Lead and Full-Stack Developer, I initialized the full-stack project architecture, Docker Compose and CI/CD pipelines, Redis-backed OTP authentication, peer-review ticket moderation, and core marketplace workflows.
+
 ### System Architecture
 Built with a modular **Django** backend organized into nine domain services (\`accounts\`, \`totp\`, \`storage\`, \`catalog\`, \`chat\`, \`core\`, \`payments\`, \`orders\`, \`moderation\`) and a modern **React 19** / **Tailwind CSS v4** frontend.
 
@@ -143,7 +139,8 @@ Built with a modular **Django** backend organized into nine domain services (\`a
 - **Stripe Connect Marketplace**: Full integration with Stripe Connect marketplace architecture, managing payment holds, platform application fees, and secure seller balance transfers.
 - **Decentralized Community Moderation**: User-driven reporting and dispute appeal mechanism allowing community dispute reviews rather than relying solely on centralized administrators.
 - **Production DevOps**: Fully containerized with Docker Compose; production deployment orchestrated with host **Nginx** reverse proxying static assets and proxying WebSocket traffic.`,
-    page: <UniTrade />,
+    role: 'Technical Lead & Full-Stack Developer',
+    githubUrl: 'https://github.com/HenryShaoR/ELEC3609',
   },
   {
     slug: 'personal-website',
@@ -160,7 +157,9 @@ Built with a modular **Django** backend organized into nine domain services (\`a
 The site was designed with a **minimalist light aesthetic**, heavily featuring modern UI trends like glassmorphism effects and smooth, staggered animations. The background features dynamic, floating mesh blobs that give the site an organic feel.
 
 Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwind CSS v4**.`,
-    page: <PersonalWebsite />,
+    role: 'Sole Developer',
+    githubUrl: 'https://github.com/HenryShaoR/HenryShaoR.github.io',
+    demoUrl: '/',
   },
   {
     slug: 'lima',
@@ -186,7 +185,7 @@ Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwi
       'An enterprise AI speaking and assessment platform with Gemini Live / OpenAI Realtime voice engines, CEFR examination rubrics, Recharts analytics, and automated rollback CI/CD.',
     fullDescription: `**Lima** is an enterprise AI-assisted language learning and assessment platform delivering real-time interactive spoken dialogue training and CEFR-aligned examinations for international schools and language institutes worldwide.
 
-*Role: Co-Founder & Full-Stack Lead — Architected the real-time AI audio pipeline, assessment framework, database schema, and automated cloud infrastructure.*
+As Co-Founder and Full-Stack Lead, I architected the real-time AI audio pipeline, CEFR assessment framework, database schema, and automated zero-downtime cloud infrastructure.
 
 ### Multimodal Real-Time AI Audio Pipeline
 - **Real-Time Conversational AI**: Direct integration with **Google Gemini Live** (\`@google/genai\`) and **OpenAI Realtime API** for low-latency, natural conversational speaking practice with dynamic audio streaming.
@@ -202,7 +201,8 @@ Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwi
 - **Enterprise SAML 2.0 & OAuth**: Single Sign-On integration supporting institutional school federation login via SAML 2.0 (\`@node-saml/passport-saml\`) and Supabase Auth.
 - **Internationalization (i18n)**: Native multilingual support across English, Hebrew, Russian, and Chinese (with automated Traditional/Simplified conversion via \`opencc-js\`).
 - **Resilient CI/CD Pipeline**: GitHub Actions workflow deploying frontend assets to **Cloudflare Pages** and backend to **AWS Elastic Beanstalk** using AWS OIDC. Features an automated two-tier rollback mechanism that instantly triggers Cloudflare API rollbacks and EB environment version rollbacks if health checks fail.`,
-    page: <Lima />,
+    role: 'Co-Founder & Full-Stack Lead',
+    githubUrl: 'https://github.com/darrylluo/Lima',
   },
   {
     slug: 'mushroom-detection',
@@ -225,6 +225,8 @@ Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwi
       'A three-pillar computer vision and ML pipeline combining fine-tuned YOLOv8 object detection, species classification, and tabular toxicity verification.',
     fullDescription: `**Mushroom Detection & Classification** is an end-to-end machine learning and computer vision pipeline designed to locate wild fungi in natural imagery, classify their species, and verify toxicity through botanical attributes.
 
+As Lead ML Engineer, I architected the three-stage detection, classification, and toxicity verification pipeline, data preprocessing workflows, and pretrained model releases.
+
 ### Three-Pillar Machine Learning Pipeline
 1. **Object Detection (\`model_det\`)**: Fine-tuned **Ultralytics YOLOv8** detection model (\`det.pt\`) that locates mushroom caps in field photographs. Crucially, the model was trained with negative background sampling (incorporating extensive datasets of tree bark, soil textures, and plant leaves) to suppress false positives in dense woodland environments.
 2. **Species Classification (\`model_cls\`)**: Fine-tuned **YOLOv8** classification model (\`cls.pt\`) trained on multi-class fungi imagery to identify specific taxonomic species.
@@ -234,7 +236,8 @@ Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwi
 - **Deep Learning Frameworks**: Built using **Python 3**, **PyTorch 2.9** with CUDA 13 GPU acceleration, and **Ultralytics YOLOv8**.
 - **Data Engineering**: Automated image cleaning, YOLO format bounding box conversion, and feature normalization using **OpenCV (\`opencv-python\`)**, **Pandas**, and **NumPy**.
 - **Model Deployment**: Model serialization using Joblib and Cloudpickle, with pretrained weights published via GitHub Releases.`,
-    page: <MushroomDetection />,
+    role: 'Lead ML Engineer',
+    githubUrl: 'https://github.com/HenryShaoR/MushroomClassification',
   },
   {
     slug: 'oatext',
@@ -258,6 +261,8 @@ Built from the ground up using **React**, **TypeScript**, **Vite**, and **Tailwi
       'A full-stack reading and publishing platform featuring an authoring studio with client-side image compression, real-time WebSocket chatrooms, and Express 5 REST APIs.',
     fullDescription: `**OAText** is an online reading, writing, and community publishing platform where authors can compose and publish original literature, and readers can bookmark stories and interact via real-time chatrooms.
 
+I built the real-time WebSocket chat system, serialized multi-chapter publishing and reading workflows, account management, and comprehensive API and data dictionary specifications.
+
 ### Architecture & System Overview
 Built as a decoupled client/server architecture orchestrated via a unified top-level \`Makefile\` (\`make -j2\`), connecting a **React 18** / **TypeScript** frontend with a modern **Express 5.0** and **MongoDB** backend.
 
@@ -271,7 +276,8 @@ Built as a decoupled client/server architecture orchestrated via a unified top-l
 - **Express 5 REST APIs**: Modular service routing separating articles, chatrooms, user accounts, and email verification.
 - **Comprehensive API & Data Dictionaries**: Includes complete system specifications documented in \`OAText API Dictionary.xlsx\` and \`OAText Data Dictionary.xlsx\`.
 - **Automated Testing Suite**: Unit and integration test coverage implemented using **Jest 29**, Babel, and **Supertest**.`,
-    page: <OAText />,
+    role: 'Full-Stack Developer',
+    githubUrl: 'https://github.com/HenryShaoR/OAText',
   },
   {
     slug: 'citadel-game',
@@ -304,7 +310,8 @@ Built as a decoupled client/server architecture orchestrated via a unified top-l
 ### Rules Engine & Build Automation
 - **End-Game Scoring & Rules Engine**: Accurate scoring calculation evaluating base district costs, complete city bonuses (first finisher vs subsequent finishers), and all-five-colors diversity bonuses.
 - **Build & Quality Engineering**: Managed via **Gradle** with automated test suites verifying edge-case rule enforcement and character interactions; architectural modeling verified via comprehensive UML class and sequence diagrams.`,
-    page: <CitadelGame />,
+    role: 'Sole Developer',
+    githubUrl: 'https://github.com/HenryShaoR/INFO1113Assignment2',
   },
   {
     slug: 'pointerpro-animate-service',
@@ -337,7 +344,8 @@ Built as a decoupled client/server architecture orchestrated via a unified top-l
 ### Systems Rigor & Memory Safety
 - **Signal Handling & Graceful Teardown**: Intercepts \`SIGINT\` and \`SIGTERM\` signals via \`server_shutdown.c\` to unlink named pipes, gracefully terminate worker threads, and deallocate all heap structures.
 - **Zero Memory Leaks**: Enforces strict memory management with custom doubly linked lists and pointer arithmetic, verified leak-free under **Valgrind** with compilation under \`-Wall -Wextra\`.`,
-    page: <PointerProAnimateService />,
+    role: 'Sole Developer',
+    githubUrl: 'https://github.com/HenryShaoR/COMP2017-P2',
   },
   {
     slug: 'weed-detection-yolov8',
@@ -371,9 +379,10 @@ Manual weeding is labor-intensive and error-prone, while standard deep learning 
 
 ### Experimental Results & Benchmarking
 Evaluated on an NVIDIA GeForce RTX 4090 (640×640 input, 20 epochs, batch size 32) against **YOLOv5**, **YOLOv7**, and baseline **YOLOv8**:
-- **Accuracy**: Achieved **0.959 mAP@0.5**, **0.72 mAP@0.5–0.95**, **0.97 Precision**, and **0.904 Recall** on the augmented test benchmark, outperforming all baseline models.
+- **Accuracy**: Achieved **0.959 mAP@0.5**, **0.72 mAP@0.5-0.95**, **0.97 Precision**, and **0.904 Recall** on the augmented test benchmark, outperforming all baseline models.
 - **Speed**: Reduced inference latency to **1.6 ms** per image (over 2× faster than baseline YOLOv8 at 3.5 ms and over 5× faster than YOLOv5 at 8.9 ms).`,
-    page: <WeedDetection />,
+    role: 'Co-Author',
+    demoUrl: 'https://doi.org/10.1109/CAC59555.2023.10452047',
   },
 ];
 
