@@ -7,6 +7,7 @@ import { MushroomDetection } from '../pages/projects/MushroomDetection';
 import { OAText } from '../pages/projects/OAText';
 import { CitadelGame } from '../pages/projects/CitadelGame';
 import { PointerProAnimateService } from '../pages/projects/PointerProAnimateService';
+import { WeedDetection } from '../pages/projects/WeedDetection';
 import type { ReactNode } from 'react';
 
 export type Project = {
@@ -337,6 +338,42 @@ Built as a decoupled client/server architecture orchestrated via a unified top-l
 - **Signal Handling & Graceful Teardown**: Intercepts \`SIGINT\` and \`SIGTERM\` signals via \`server_shutdown.c\` to unlink named pipes, gracefully terminate worker threads, and deallocate all heap structures.
 - **Zero Memory Leaks**: Enforces strict memory management with custom doubly linked lists and pointer arithmetic, verified leak-free under **Valgrind** with compilation under \`-Wall -Wextra\`.`,
     page: <PointerProAnimateService />,
+  },
+  {
+    slug: 'weed-detection-yolov8',
+    name: 'Weed Detection Research (Slim-neck YOLOv8)',
+    startDate: '2023.05',
+    endDate: '2023.10',
+    isSchool: false,
+    tags: [
+      'YOLOv8',
+      'Computer Vision',
+      'Object Detection',
+      'GSConv',
+      'Slim-neck',
+      'Data Augmentation',
+      'Research Paper',
+    ],
+    shortDescription:
+      'A research project optimizing YOLOv8 with Slim-neck (GSConv & VoV-GSCSP) for real-time agricultural weed detection, achieving 0.959 mAP@0.5 at 1.6 ms inference.',
+    fullDescription: `**Weed Detection Research (Slim-neck YOLOv8)** is a computer vision research paper investigating lightweight, high-accuracy real-time weed detection to support mechanized agricultural weed control.
+
+### Research Motivation & Contribution
+Manual weeding is labor-intensive and error-prone, while standard deep learning detectors often trade off too much inference speed or model size for field deployment. As a co-author involved across the full research lifecycle—from architecture modification and dataset augmentation to training, benchmarking, and manuscript preparation—we optimized **YOLOv8** using a **Slim-neck** design to improve both detection accuracy and inference efficiency.
+
+### Architecture Optimization (Slim-neck)
+- **GSConv Modules**: Replaced standard convolutions in the YOLOv8 neck with **GSConv** (combining standard convolution, depthwise separable convolution, and channel shuffle) to preserve channel-level feature connections while reducing computational complexity.
+- **VoV-GSCSP Aggregation**: Integrated **VoV-GSCSP** cross-stage partial neck blocks built on GSConv bottlenecks to streamline feature fusion and accelerate hardware-friendly inference.
+
+### Dataset & Augmentation Pipeline
+- **Multi-Condition Dataset**: Curated ~2,500 images across 9 crop and weed classes (weed, corn, sedge, *Chenopodium album*, *Cirsium setosum*, lettuce, radish, beet, and carrot), split 60/20/20 (1,390 train / 595 val / 523 test) across day/night lighting, varied soil backgrounds, and dense multi-plant scenes.
+- **Robustness Augmentation**: Applied targeted blur, brightness, saturation, and contrast perturbations to mitigate overfitting and maintain detection reliability under noisy or distorted field conditions.
+
+### Experimental Results & Benchmarking
+Evaluated on an NVIDIA GeForce RTX 4090 (640×640 input, 20 epochs, batch size 32) against **YOLOv5**, **YOLOv7**, and baseline **YOLOv8**:
+- **Accuracy**: Achieved **0.959 mAP@0.5**, **0.72 mAP@0.5–0.95**, **0.97 Precision**, and **0.904 Recall** on the augmented test benchmark, outperforming all baseline models.
+- **Speed**: Reduced inference latency to **1.6 ms** per image (over 2× faster than baseline YOLOv8 at 3.5 ms and over 5× faster than YOLOv5 at 8.9 ms).`,
+    page: <WeedDetection />,
   },
 ];
 
