@@ -104,7 +104,7 @@ The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offerin
   },
   {
     slug: 'unitrade',
-    name: 'UniTrade',
+    name: 'UniMarket',
     startDate: '2026.08',
     endDate: '2026.11',
     isSchool: true,
@@ -124,7 +124,7 @@ The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offerin
     ],
     shortDescription:
       'A secure campus second-hand marketplace powered by Django Channels WebSockets, Celery background workers, Stripe Connect escrow payments, and TOTP 2FA.',
-    fullDescription: `**UniTrade** (UniMarket) is a peer-to-peer campus marketplace designed specifically for university students to securely buy, sell, and trade textbooks, electronics, and dorm essentials.
+    fullDescription: `**UniMarket** is a peer-to-peer campus marketplace designed specifically for university students to securely buy, sell, and trade textbooks, electronics, and dorm essentials.
 
 As Technical Lead and Full-Stack Developer, I initialized the full-stack project architecture, Docker Compose and CI/CD pipelines, Redis-backed OTP authentication, peer-review ticket moderation, and core marketplace workflows.
 
