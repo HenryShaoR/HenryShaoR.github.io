@@ -56,6 +56,7 @@ The application is architected around a high-performance **FastAPI** asynchronou
 - **Automated Testing**: Self-contained test suite with in-memory service fakes for isolated, deterministic execution.`,
     role: 'Technical Lead & Project Manager',
     githubUrl: 'https://github.com/HenryShaoR/SOFT3888',
+    demoUrl: 'https://openworld.ruihengshao.com',
   },
   {
     slug: 'openbooks',
@@ -99,6 +100,7 @@ The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offerin
 - **Security**: Time-based One-Time Password (TOTP 2FA) multi-factor authentication (\`dev.samstevens.totp\`) and role-based access control.`,
     role: 'Developer & Testing Lead',
     githubUrl: 'https://github.com/HenryShaoR/ELEC5619',
+    demoUrl: 'https://openbooks.ruihengshao.com',
   },
   {
     slug: 'unitrade',
@@ -141,6 +143,7 @@ Built with a modular **Django** backend organized into nine domain services (\`a
 - **Production DevOps**: Fully containerized with Docker Compose; production deployment orchestrated with host **Nginx** reverse proxying static assets and proxying WebSocket traffic.`,
     role: 'Technical Lead & Full-Stack Developer',
     githubUrl: 'https://github.com/HenryShaoR/ELEC3609',
+    demoUrl: 'https://unimarket.ruihengshao.com',
   },
   {
     slug: 'personal-website',
@@ -203,6 +206,7 @@ As Co-Founder and Full-Stack Lead, I architected the real-time AI audio pipeline
 - **Resilient CI/CD Pipeline**: GitHub Actions workflow deploying frontend assets to **Cloudflare Pages** and backend to **AWS Elastic Beanstalk** using AWS OIDC. Features an automated two-tier rollback mechanism that instantly triggers Cloudflare API rollbacks and EB environment version rollbacks if health checks fail.`,
     role: 'Co-Founder & Full-Stack Lead',
     githubUrl: 'https://github.com/darrylluo/Lima',
+    demoUrl: 'https://limalabs.io/',
   },
   {
     slug: 'mushroom-detection',
@@ -278,6 +282,7 @@ Built as a decoupled client/server architecture orchestrated via a unified top-l
 - **Automated Testing Suite**: Unit and integration test coverage implemented using **Jest 29**, Babel, and **Supertest**.`,
     role: 'Full-Stack Developer',
     githubUrl: 'https://github.com/HenryShaoR/OAText',
+    demoUrl: 'https://oatext.ruihengshao.com',
   },
   {
     slug: 'citadel-game',
