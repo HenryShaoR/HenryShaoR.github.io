@@ -4,6 +4,9 @@ services:
       context: .
     ports:
       - "127.0.0.1:8105:8000"
+    environment:
+      FUNGI_MODELS_DIR: /models
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/deployments/personal-website/models:/models:ro
     restart: unless-stopped

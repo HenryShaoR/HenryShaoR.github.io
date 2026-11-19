@@ -30,4 +30,5 @@ __pycache__/
 
 # Local sub-project clones & scratch plan
 projects/
+backend/models/
 implementation_plan.md

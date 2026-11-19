@@ -8,6 +8,7 @@ export interface SpeciesPrediction {
   classId: number;
   label: string;
   probability: number;
+  poisonous: boolean;
 }
 
 export interface FungiDetection {
@@ -15,8 +16,24 @@ export interface FungiDetection {
   /** [x1, y1, x2, y2] in original image pixel coordinates */
   bbox: [number, number, number, number];
   confidence: number;
+  poisonousProbability: number;
   topSpecies: SpeciesPrediction[];
 }
+
+export const POISONOUS_BY_CLASS_ID: readonly boolean[] = [
+  false, true, false, true, true, true, true, true, true, true, true, true, false, true, false,
+  false, false, false, false, false, false, false, false, false, false, false, true, false, false,
+  false, false, false, false, true, true, false, false, false, false, true, true, false, false,
+  false, true, false, false, false, false, false, false, true, false, false, false, false, false,
+  false, false, true, false, false, false, false, false, false, false, false, true, true, true,
+  true, false, false, false, true, true, false, false, false, false, false, false, false, false,
+  true, true, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, true, true, false, false, false, true, false,
+  false, false, false, true, false, false, false, false, true, true, false, false, false, false,
+  false, false, false, false, true, true, true, true, true, true, false, false, false, false,
+  false, false, false, false, true, true, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, true, true, false, true, false, false, false,
+];
 
 export interface LrmPrediction {
   poisonousProbability: number;
@@ -483,17 +500,26 @@ export async function runLiteInference(
     const clsOutputs = await sessions.clsSession.run({ [clsInputName]: clsTensor });
     const probs = clsOutputs[sessions.clsSession.outputNames[0]].data as Float32Array;
 
-    const indexed: SpeciesPrediction[] = Array.from(probs, (probability, classId) => ({
-      classId,
-      label: sessions.labels[String(classId)] ?? `Species #${classId}`,
-      probability,
-    }));
+    let poisonousProbability = 0;
+    const indexed: SpeciesPrediction[] = Array.from(probs, (probability, classId) => {
+      const poisonous = POISONOUS_BY_CLASS_ID[classId] ?? false;
+      if (poisonous) {
+        poisonousProbability += probability;
+      }
+      return {
+        classId,
+        label: sessions.labels[String(classId)] ?? `Species #${classId}`,
+        probability,
+        poisonous,
+      };
+    });
     indexed.sort((a, b) => b.probability - a.probability);
 
     detections.push({
       id: idx + 1,
       bbox,
       confidence: box.conf,
+      poisonousProbability,
       topSpecies: indexed.slice(0, 3),
     });
   }

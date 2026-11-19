@@ -34,7 +34,8 @@ import {
 type SourceMode = 'webcam' | 'image';
 type ResultEngine = 'lite' | 'xl';
 
-const BOX_COLORS = ['#10b981', '#f59e0b', '#38bdf8', '#f472b6', '#a78bfa'];
+const TOXIC_BOX_COLOR = '#ef4444';
+const SAFE_BOX_COLOR = '#10b981';
 
 function drawAnnotatedFrame(
   canvas: HTMLCanvasElement,
@@ -56,12 +57,14 @@ function drawAnnotatedFrame(
   const fontSize = Math.max(13, Math.round(14 * scaleFactor));
   ctx.font = `600 ${fontSize}px ui-sans-serif, system-ui, sans-serif`;
 
-  detections.forEach((det, idx) => {
+  detections.forEach((det) => {
     const [x1, y1, x2, y2] = det.bbox;
-    const color = BOX_COLORS[idx % BOX_COLORS.length];
     const top = det.topSpecies[0];
+    const isToxic = top ? top.poisonous : det.poisonousProbability >= 0.5;
+    const color = isToxic ? TOXIC_BOX_COLOR : SAFE_BOX_COLOR;
+    const toxicityTag = isToxic ? 'POISONOUS' : 'NON-TOXIC';
     const label = top
-      ? `#${det.id} ${top.label} (${Math.round(top.probability * 100)}%)`
+      ? `#${det.id} ${top.label} (${Math.round(top.probability * 100)}%) · ${toxicityTag}`
       : `#${det.id} Mushroom (${Math.round(det.confidence * 100)}%)`;
 
     ctx.strokeStyle = color;
@@ -77,7 +80,7 @@ function drawAnnotatedFrame(
     ctx.fillStyle = color;
     ctx.fillRect(x1, boxY, textWidth + padX * 2, boxH);
 
-    ctx.fillStyle = '#09090b';
+    ctx.fillStyle = isToxic ? '#ffffff' : '#09090b';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x1 + padX, boxY + boxH / 2);
   });
@@ -314,7 +317,7 @@ export function FungiDemo() {
         const formData = new FormData();
         formData.append('image', imageBlob, 'capture.jpg');
         formData.append('conf_threshold', '0.85');
-        if (Object.keys(activeFeatures).length > 0) {
+        if (Object.keys(activeFeatures).length >= 3) {
           formData.append('features', JSON.stringify(activeFeatures));
         }
 
@@ -651,46 +654,6 @@ export function FungiDemo() {
 
         {/* Right: Results & Morphological Attributes */}
         <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-1 lg:col-span-4">
-          {/* LRM Verdict Card */}
-          {lrmResult && (
-            <div className="rounded-2xl border border-border bg-surface p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-heading text-sm font-semibold text-text">
-                  Tabular Edibility (LRM)
-                </h2>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
-                    lrmResult.verdict === 'poisonous'
-                      ? 'bg-red-500/15 text-red-400 border border-red-500/30'
-                      : lrmResult.verdict === 'edible'
-                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                  }`}
-                >
-                  {lrmResult.verdict}
-                </span>
-              </div>
-              <div className="mt-2.5 space-y-1.5 text-xs text-text-secondary">
-                <div className="flex justify-between">
-                  <span>Poisonous probability</span>
-                  <span className="font-mono font-semibold text-text">
-                    {(lrmResult.poisonousProbability * 100).toFixed(1)}%
-                  </span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-hover">
-                  <div
-                    className="h-full bg-red-500 transition-all"
-                    style={{ width: `${Math.round(lrmResult.poisonousProbability * 100)}%` }}
-                  />
-                </div>
-                <p className="pt-1 text-[11px] text-text-tertiary">
-                  Monte Carlo estimate across {lrmResult.providedFeatureCount}/13 provided
-                  attributes.
-                </p>
-              </div>
-            </div>
-          )}
-
           {/* Detections Card */}
           <div className="rounded-2xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
@@ -710,46 +673,76 @@ export function FungiDemo() {
               </p>
             ) : (
               <div className="mt-3 space-y-3">
-                {detections.map((det, idx) => (
-                  <div
-                    key={det.id}
-                    className="rounded-xl border border-border bg-bg/60 p-3 space-y-2"
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-text">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: BOX_COLORS[idx % BOX_COLORS.length] }}
-                        />
-                        Cap #{det.id}
-                      </span>
-                      <span className="font-mono text-text-secondary">
-                        det {Math.round(det.confidence * 100)}%
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      {det.topSpecies.map((sp) => (
-                        <div key={sp.classId} className="space-y-0.5">
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate text-text-secondary" title={sp.label}>
-                              {sp.label}
-                            </span>
-                            <span className="shrink-0 font-mono text-[11px] text-text">
-                              {(sp.probability * 100).toFixed(1)}%
-                            </span>
-                          </div>
-                          <div className="h-1 w-full overflow-hidden rounded-full bg-surface-hover">
-                            <div
-                              className="h-full bg-primary"
-                              style={{ width: `${Math.max(2, Math.round(sp.probability * 100))}%` }}
-                            />
-                          </div>
+                {detections.map((det) => {
+                  const top = det.topSpecies[0];
+                  const isToxic = top ? top.poisonous : det.poisonousProbability >= 0.5;
+                  return (
+                    <div
+                      key={det.id}
+                      className="rounded-xl border border-border bg-bg/60 p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-text">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: isToxic ? TOXIC_BOX_COLOR : SAFE_BOX_COLOR }}
+                          />
+                          Cap #{det.id}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                              isToxic
+                                ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                                : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                            }`}
+                          >
+                            {isToxic ? 'Poisonous' : 'Non-Toxic'}
+                          </span>
+                          <span className="font-mono text-text-secondary">
+                            det {Math.round(det.confidence * 100)}%
+                          </span>
                         </div>
-                      ))}
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-text-tertiary">
+                        <span>Vision toxicity score</span>
+                        <span className="font-mono text-text-secondary">
+                          {(det.poisonousProbability * 100).toFixed(1)}%
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {det.topSpecies.map((sp) => (
+                          <div key={sp.classId} className="space-y-0.5">
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <span
+                                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                                    sp.poisonous ? 'bg-red-400' : 'bg-emerald-400'
+                                  }`}
+                                  title={sp.poisonous ? 'Poisonous species' : 'Non-toxic species'}
+                                />
+                                <span className="truncate text-text-secondary" title={sp.label}>
+                                  {sp.label}
+                                </span>
+                              </span>
+                              <span className="shrink-0 font-mono text-[11px] text-text">
+                                {(sp.probability * 100).toFixed(1)}%
+                              </span>
+                            </div>
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-surface-hover">
+                              <div
+                                className={`h-full ${sp.poisonous ? 'bg-red-500' : 'bg-primary'}`}
+                                style={{ width: `${Math.max(2, Math.round(sp.probability * 100))}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -766,7 +759,7 @@ export function FungiDemo() {
                   Morphological Attributes
                 </h2>
                 <p className="text-[11px] text-text-tertiary">
-                  Optional UCI features for XL LRM ({filledAttrCount}/13 set)
+                  Set at least 3 attributes for XL LRM ({filledAttrCount}/13 set)
                 </p>
               </div>
               {attributesOpen ? (
@@ -775,6 +768,45 @@ export function FungiDemo() {
                 <ChevronDown className="h-4 w-4 text-text-tertiary" />
               )}
             </button>
+
+            {lrmResult && lrmResult.providedFeatureCount >= 3 && (
+              <div className="mt-3 rounded-xl border border-border bg-bg/60 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-text">
+                    Tabular Edibility (LRM)
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                      lrmResult.verdict === 'poisonous'
+                        ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                        : lrmResult.verdict === 'edible'
+                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                    }`}
+                  >
+                    {lrmResult.verdict}
+                  </span>
+                </div>
+                <div className="mt-2 space-y-1.5 text-xs text-text-secondary">
+                  <div className="flex justify-between">
+                    <span>Poisonous probability</span>
+                    <span className="font-mono font-semibold text-text">
+                      {(lrmResult.poisonousProbability * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-hover">
+                    <div
+                      className="h-full bg-red-500 transition-all"
+                      style={{ width: `${Math.round(lrmResult.poisonousProbability * 100)}%` }}
+                    />
+                  </div>
+                  <p className="pt-1 text-[11px] text-text-tertiary">
+                    Monte Carlo estimate across {lrmResult.providedFeatureCount}/13 provided
+                    attributes.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {attributesOpen && (
               <div className="mt-3 space-y-2.5">

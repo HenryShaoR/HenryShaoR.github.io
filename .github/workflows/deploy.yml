@@ -199,6 +199,12 @@ jobs:
           HEALTH=$(curl -sf --max-time 10 https://ruihengshao.com/api/health)
           echo "Public health: $HEALTH"
           echo "$HEALTH" | grep -q '"status":"OK"'
+          FUNGI_HEALTH=$(curl -sf --max-time 10 https://ruihengshao.com/api/fungi/health)
+          echo "Fungi health: $FUNGI_HEALTH"
+          echo "$FUNGI_HEALTH" | grep -q '"status":"ok"'
           STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ruihengshao.com/projects/citadel-game/demo)
-          echo "Demo route HTTP status: $STATUS_CODE"
+          echo "Citadels demo route HTTP status: $STATUS_CODE"
           test "$STATUS_CODE" = "200"
+          FUNGI_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ruihengshao.com/projects/mushroom-detection/demo)
+          echo "Fungi demo route HTTP status: $FUNGI_STATUS"
+          test "$FUNGI_STATUS" = "200"

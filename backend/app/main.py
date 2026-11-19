@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 
-from app.routers import citadels
+from app.routers import citadels, fungi
 
 app = FastAPI(title="PersonalWebsite Unified Demo Backend")
 app.include_router(citadels.router)
+app.include_router(fungi.router)
 
 
 @app.get("/api/health")
