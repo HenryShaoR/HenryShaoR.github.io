@@ -110,7 +110,6 @@ function ProjectCard({ project }: { project: Project }) {
         {/* Tags + view hint */}
         <div className="mt-4 flex items-end justify-between gap-4">
           <div className="flex flex-wrap gap-1.5">
-            {project.isSchool ? <Tag muted>School</Tag> : <Tag muted>Personal</Tag>}
             {shownTags.map((tag) => (
               <Tag key={tag}>{tag}</Tag>
             ))}
