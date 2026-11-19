@@ -399,9 +399,15 @@ Play an interactive match against 3–6 heuristic AI opponents directly in the b
 
 ### Systems Rigor & Memory Safety
 - **Signal Handling & Graceful Teardown**: Intercepts \`SIGINT\` and \`SIGTERM\` signals via \`server_shutdown.c\` to unlink named pipes, gracefully terminate worker threads, and deallocate all heap structures.
-- **Zero Memory Leaks**: Enforces strict memory management with custom doubly linked lists and pointer arithmetic, verified leak-free under **Valgrind** with compilation under \`-Wall -Wextra\`.`,
+- **Zero Memory Leaks**: Enforces strict memory management with custom doubly linked lists and pointer arithmetic, verified leak-free under **Valgrind** with compilation under \`-Wall -Wextra\`.
+
+---
+
+### Live Demo
+Configure \`pool_size\` and \`users.txt\`, run \`animate_server\` alongside multiple concurrent \`animate_client\` terminals inside an isolated Docker sandbox communicating over POSIX signals and named FIFOs, upload custom sprites (auto-converted to ARGB32 BMPv5), and stream generated FFmpeg MP4 animations right in your browser.`,
     role: 'Sole Developer',
     githubUrl: 'https://github.com/HenryShaoR/COMP2017-P2',
+    demoUrl: '/projects/pointerpro-animate-service/demo',
   },
   {
     slug: 'weed-detection-yolov8',

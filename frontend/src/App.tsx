@@ -8,6 +8,7 @@ import { NotFound } from './pages/NotFound';
 import { projects } from './data/projects';
 import { ProjectLayout } from './components/ProjectLayout';
 import { CitadelsDemo } from './pages/demos/CitadelsDemo';
+import { Comp2017Demo } from './pages/demos/Comp2017Demo';
 import { FungiDemo } from './pages/demos/FungiDemo';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
         <Route path="projects" element={<Projects />} />
         <Route path="projects/citadel-game/demo" element={<CitadelsDemo />} />
         <Route path="projects/mushroom-detection/demo" element={<FungiDemo />} />
+        <Route path="projects/pointerpro-animate-service/demo" element={<Comp2017Demo />} />
         {projects.map((project) => (
           <Route
             key={project.slug}

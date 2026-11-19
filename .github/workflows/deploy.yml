@@ -89,6 +89,20 @@ jobs:
           path: runners-src/citadels
           token: ${{ secrets.PROJECTS_PAT }}
 
+      - name: Checkout COMP2017 P1 libanimate (private)
+        uses: actions/checkout@v4
+        with:
+          repository: HenryShaoR/COMP2017-P1
+          path: runners-src/comp2017-p1
+          token: ${{ secrets.PROJECTS_PAT }}
+
+      - name: Checkout COMP2017 P2 animate service (private)
+        uses: actions/checkout@v4
+        with:
+          repository: HenryShaoR/COMP2017-P2
+          path: runners-src/comp2017-p2
+          token: ${{ secrets.PROJECTS_PAT }}
+
       - name: Download built frontend bundle
         uses: actions/download-artifact@v4
         with:
@@ -111,7 +125,7 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
-            "mkdir -p /opt/deployments/personal-website/backend /opt/deployments/personal-website/runners/citadels /opt/deployments/personal-website/dist.new"
+            "mkdir -p /opt/deployments/personal-website/backend /opt/deployments/personal-website/runners/citadels /opt/deployments/personal-website/runners/comp2017 /opt/deployments/personal-website/dist.new"
 
       - name: Deploy frontend bundle atomically
         env:
@@ -150,7 +164,7 @@ jobs:
             ./backend/ \
             "$DEPLOY_USER@$DEPLOY_HOST:/opt/deployments/personal-website/backend/"
 
-      - name: Stage and sync Citadels runner context
+      - name: Stage and sync runner contexts
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -165,7 +179,20 @@ jobs:
             ./staged-citadels/ \
             "$DEPLOY_USER@$DEPLOY_HOST:/opt/deployments/personal-website/runners/citadels/"
 
-      - name: Build runner image and restart unified backend
+          mkdir -p ./staged-comp2017/libanimate
+          cp -R ./runners-src/comp2017-p2/. ./staged-comp2017/
+          rm -rf ./staged-comp2017/.git ./staged-comp2017/libanimate
+          mkdir -p ./staged-comp2017/libanimate
+          cp -R ./runners-src/comp2017-p1/. ./staged-comp2017/libanimate/
+          rm -rf ./staged-comp2017/libanimate/.git
+          cp ./backend/runners/comp2017/Dockerfile ./staged-comp2017/Dockerfile
+
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            ./staged-comp2017/ \
+            "$DEPLOY_USER@$DEPLOY_HOST:/opt/deployments/personal-website/runners/comp2017/"
+
+      - name: Build runner images and restart unified backend
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -173,6 +200,7 @@ jobs:
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" '
             set -euo pipefail
             docker build -t citadels-runner:latest /opt/deployments/personal-website/runners/citadels
+            docker build -t comp2017-runner:latest /opt/deployments/personal-website/runners/comp2017
             cd /opt/deployments/personal-website/backend
             docker compose -p personal-website -f docker-compose.prod.yml up -d --build --remove-orphans
           '
@@ -185,6 +213,7 @@ jobs:
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" '
             set -euo pipefail
             docker image inspect citadels-runner:latest >/dev/null
+            docker image inspect comp2017-runner:latest >/dev/null
             docker exec personal-website-backend-1 docker version >/dev/null
             for i in $(seq 1 15); do
               if curl -sf --max-time 2 http://127.0.0.1:8105/api/health | grep -q "\"status\":\"OK\""; then
@@ -202,9 +231,15 @@ jobs:
           FUNGI_HEALTH=$(curl -sf --max-time 10 https://ruihengshao.com/api/fungi/health)
           echo "Fungi health: $FUNGI_HEALTH"
           echo "$FUNGI_HEALTH" | grep -q '"status":"ok"'
+          COMP2017_HEALTH=$(curl -sf --max-time 10 https://ruihengshao.com/api/comp2017/health)
+          echo "COMP2017 health: $COMP2017_HEALTH"
+          echo "$COMP2017_HEALTH" | grep -q '"status":"OK"'
           STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ruihengshao.com/projects/citadel-game/demo)
           echo "Citadels demo route HTTP status: $STATUS_CODE"
           test "$STATUS_CODE" = "200"
           FUNGI_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ruihengshao.com/projects/mushroom-detection/demo)
           echo "Fungi demo route HTTP status: $FUNGI_STATUS"
           test "$FUNGI_STATUS" = "200"
+          COMP2017_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ruihengshao.com/projects/pointerpro-animate-service/demo)
+          echo "COMP2017 demo route HTTP status: $COMP2017_STATUS"
+          test "$COMP2017_STATUS" = "200"

@@ -14,6 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { CommandGroupList } from '../../components/CommandGroupList';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const MAX_SAVE_BYTES = 512 * 1024;
@@ -555,21 +556,7 @@ export function CitadelsDemo() {
             </div>
 
             <div className="mt-5 space-y-5">
-              {COMMAND_GROUPS.map((group) => (
-                <div key={group.title}>
-                  <h3 className="eyebrow mb-2">{group.title}</h3>
-                  <ul className="divide-y divide-border rounded-xl border border-border bg-bg/50">
-                    {group.items.map((item) => (
-                      <li key={item.cmd} className="flex flex-col gap-1 px-3.5 py-2 sm:flex-row sm:items-baseline sm:gap-3">
-                        <code className="shrink-0 font-mono text-xs font-medium text-primary sm:w-52">
-                          {item.cmd}
-                        </code>
-                        <span className="text-xs sm:text-sm text-text-secondary">{item.desc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <CommandGroupList groups={COMMAND_GROUPS} />
 
               <div>
                 <h3 className="eyebrow mb-2">Game Rules &amp; Documentation</h3>
