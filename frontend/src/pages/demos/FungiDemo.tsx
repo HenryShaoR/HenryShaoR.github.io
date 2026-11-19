@@ -6,10 +6,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowLeft,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -20,6 +18,7 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
+import { DemoButton, DemoIconButton, DemoPage } from '../../components/demo/DemoPage';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import {
   type FungiDetection,
@@ -486,7 +485,37 @@ export function FungiDemo() {
       (sourceMode === 'image' && hasPendingImageChanges));
 
   return (
-    <section className="w-full max-w-6xl mx-auto flex min-h-0 flex-1 flex-col px-6 pt-22 pb-5">
+    <DemoPage
+      backTo="/projects/mushroom-detection"
+      backLabel="Back to Mushroom Detection"
+      icon={Microscope}
+      title="Mushroom Detection — Hybrid AI Demo"
+      subtitle="Browser Lite (Live Camera) · Server XL (Uploaded / Captured) · Tabular LRM"
+      actions={
+        <>
+          <DemoIconButton label="Upload Image" onClick={() => fileInputRef.current?.click()}>
+            <Upload className="h-5 w-5" />
+          </DemoIconButton>
+          <DemoButton
+            variant="primary"
+            disabled={!canAnalyze}
+            onClick={() => void handleAnalyzeXl()}
+            className="h-10 rounded-full! px-4"
+          >
+            {analyzingXl ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {analyzingXl
+              ? 'Analyzing XL...'
+              : sourceMode === 'webcam'
+                ? 'Capture & Analyze'
+                : 'Re-Analyze'}
+          </DemoButton>
+        </>
+      }
+    >
       <video
         ref={videoRef}
         className="pointer-events-none absolute h-px w-px opacity-0"
@@ -501,61 +530,6 @@ export function FungiDemo() {
         onChange={handleFileChange}
         className="hidden"
       />
-
-      {/* Top Bar */}
-      <div className="shrink-0">
-        <Link
-          to="/projects/mushroom-detection"
-          className="group inline-flex items-center gap-1.5 text-sm text-text-tertiary hover:text-text transition-colors duration-200"
-        >
-          <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
-          Back to Mushroom Detection
-        </Link>
-
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary border border-border">
-              <Microscope className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-text">
-                Mushroom Detection — Hybrid AI Demo
-              </h1>
-              <p className="text-xs sm:text-sm text-text-secondary">
-                Browser Lite (Live Camera) · Server XL (Uploaded / Captured) · Tabular LRM
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-text hover:border-border-hover hover:bg-surface-hover transition-colors cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5" />
-            </button>
-
-            <button
-              type="button"
-              disabled={!canAnalyze}
-              onClick={() => void handleAnalyzeXl()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-45 transition-opacity cursor-pointer disabled:cursor-not-allowed"
-            >
-              {analyzingXl ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5" />
-              )}
-              {analyzingXl
-                ? 'Analyzing XL...'
-                : sourceMode === 'webcam'
-                  ? 'Capture & Analyze'
-                  : 'Re-Analyze'}
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* Main Workspace */}
       <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
@@ -857,6 +831,6 @@ export function FungiDemo() {
           </div>
         </div>
       </div>
-    </section>
+    </DemoPage>
   );
 }

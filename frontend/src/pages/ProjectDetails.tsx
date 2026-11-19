@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { type Project } from '../data/projects';
-import { Github } from './Icons';
-import { Tag } from './Tag';
+import { Github } from '../components/Icons';
+import { Tag } from '../components/Tag';
 import { formatRange } from '../lib/format';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -17,7 +17,7 @@ function MetaItem({ label, children }: { label?: string; children: ReactNode }) 
   );
 }
 
-export function ProjectLayout({ project }: { project: Project }) {
+export function ProjectDetails({ project }: { project: Project }) {
   useDocumentTitle(project.name);
   const hasLinks = Boolean(project.githubUrl || project.demoUrl);
 

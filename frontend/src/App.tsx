@@ -6,7 +6,7 @@ import { Education } from './pages/Education';
 import { Hobbies } from './pages/Hobbies';
 import { NotFound } from './pages/NotFound';
 import { projects } from './data/projects';
-import { ProjectLayout } from './components/ProjectLayout';
+import { ProjectDetails } from './pages/ProjectDetails';
 import { CitadelsDemo } from './pages/demos/CitadelsDemo';
 import { Comp2017Demo } from './pages/demos/Comp2017Demo';
 import { FungiDemo } from './pages/demos/FungiDemo';
@@ -24,7 +24,7 @@ function App() {
           <Route
             key={project.slug}
             path={`projects/${project.slug}`}
-            element={<ProjectLayout project={project} />}
+            element={<ProjectDetails project={project} />}
           />
         ))}
         <Route path="education" element={<Education />} />

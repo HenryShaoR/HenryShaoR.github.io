@@ -6,12 +6,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Link } from 'react-router-dom';
-import { FitAddon } from '@xterm/addon-fit';
-import { Terminal } from '@xterm/xterm';
-import '@xterm/xterm/css/xterm.css';
+import type { FitAddon } from '@xterm/addon-fit';
+import type { Terminal } from '@xterm/xterm';
 import {
-  ArrowLeft,
   Download,
   Film,
   HelpCircle,
@@ -27,6 +24,14 @@ import {
   X,
 } from 'lucide-react';
 import { CommandGroupList } from '../../components/CommandGroupList';
+import { DemoButton, DemoIconButton, DemoPage, Notice } from '../../components/demo/DemoPage';
+import { Modal } from '../../components/demo/Modal';
+import {
+  TerminalEmptyState,
+  TerminalErrorBar,
+  TerminalWindow,
+} from '../../components/demo/TerminalWindow';
+import { createTerminal } from '../../lib/terminal';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const DEFAULT_USERS_TXT = `alice 100
@@ -159,23 +164,10 @@ function TerminalPane({
     const container = containerRef.current;
     if (!container) return;
 
-    const term = new Terminal({
+    const { term, fit: fitAddon } = createTerminal(container, {
       cursorBlink: !readOnlyRef.current,
       disableStdin: readOnlyRef.current,
-      fontSize: 14,
-      fontFamily: '"JetBrains Mono", "Fira Code", Menlo, Consolas, monospace',
-      theme: {
-        background: '#09090b',
-        foreground: '#e4e4e7',
-        cursor: '#10b981',
-        selectionBackground: '#27272a',
-      },
-      scrollback: 3000,
     });
-    const fitAddon = new FitAddon();
-    term.loadAddon(fitAddon);
-    term.open(container);
-    fitAddon.fit();
 
     termRef.current = term;
     fitAddonRef.current = fitAddon;
@@ -543,8 +535,151 @@ export function Comp2017Demo() {
     };
   }, [activeTabId, maxVisibleTabs, tabs]);
 
+  const tabStrip = (
+    <div
+      ref={tabStripRef}
+      className="relative flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-zinc-900/80 px-3 py-2"
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        {visibleTabs.map((tab) => {
+          const active = tab.tabId === activeTabId;
+          return (
+            <div
+              key={tab.tabId}
+              className={`group flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTabId(tab.tabId);
+                  setOverflowOpen(false);
+                }}
+                className="flex items-center gap-1.5 cursor-pointer"
+              >
+                {tab.kind === 'server' ? (
+                  <Server className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <Users className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span className="truncate max-w-[74px]">{tab.title}</span>
+                {!tab.alive && (
+                  <span className="rounded bg-white/10 px-1 py-0.5 text-[9px] uppercase text-zinc-400">
+                    Exit
+                  </span>
+                )}
+              </button>
+
+              {tab.kind === 'client' && (
+                <button
+                  type="button"
+                  onClick={() => handleCloseClientTab(tab.tabId)}
+                  aria-label={`Close ${tab.title}`}
+                  className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-zinc-200 cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        {hiddenTabs.length > 0 && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOverflowOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 cursor-pointer"
+              title="More terminal tabs"
+            >
+              <MoreHorizontal className="h-3.5 w-3.5" />
+              <span>{hiddenTabs.length}</span>
+            </button>
+
+            {overflowOpen && (
+              <div className="absolute top-full left-0 z-30 mt-1.5 min-w-[180px] rounded-xl border border-white/15 bg-zinc-900 p-1.5 shadow-xl">
+                {hiddenTabs.map((tab) => (
+                  <div
+                    key={tab.tabId}
+                    className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTabId(tab.tabId);
+                        setOverflowOpen(false);
+                      }}
+                      className="flex flex-1 items-center gap-2 text-left cursor-pointer"
+                    >
+                      {tab.kind === 'server' ? (
+                        <Server className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Users className="h-3.5 w-3.5 text-zinc-400" />
+                      )}
+                      <span>{tab.title}</span>
+                      {!tab.alive && <span className="text-[10px] text-zinc-500">(exited)</span>}
+                    </button>
+                    {tab.kind === 'client' && (
+                      <button
+                        type="button"
+                        onClick={() => handleCloseClientTab(tab.tabId)}
+                        aria-label={`Close ${tab.title}`}
+                        className="rounded p-0.5 text-zinc-500 hover:text-zinc-200 cursor-pointer"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        disabled={serverPid === null || startingServer}
+        onClick={() => sendWsJson({ type: 'new_client' })}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+      >
+        <Plus className="h-3.5 w-3.5" />
+        New Client
+      </button>
+    </div>
+  );
+
   return (
-    <section className="w-full max-w-6xl mx-auto flex min-h-0 flex-1 flex-col px-6 pt-22 pb-5">
+    <DemoPage
+      backTo="/projects/pointerpro-animate-service"
+      backLabel="Back to PointerPro Animate Service"
+      icon={TerminalIcon}
+      title="PointerPro Animate Service — Live Demo"
+      subtitle="C11 · POSIX Signals & Named FIFOs · Thread Pool · FFmpeg MP4"
+      actions={
+        <>
+          <DemoIconButton
+            label="Videos & Sprites"
+            disabled={!sessionId || serverPid === null}
+            onClick={() => {
+              setMediaModalOpen(true);
+              void refreshFiles();
+            }}
+          >
+            <Film className="h-5 w-5" />
+          </DemoIconButton>
+          <DemoIconButton label="Server Config / Restart" onClick={() => setServerModalOpen(true)}>
+            <RefreshCw className="h-5 w-5" />
+          </DemoIconButton>
+          <DemoIconButton label="RPC Commands & Help" onClick={() => setHelpOpen(true)}>
+            <HelpCircle className="h-5 w-5" />
+          </DemoIconButton>
+        </>
+      }
+    >
       <input
         ref={spriteFileInputRef}
         type="file"
@@ -553,211 +688,28 @@ export function Comp2017Demo() {
         className="hidden"
       />
 
-      {/* Top Bar */}
-      <div className="shrink-0">
-        <Link
-          to="/projects/pointerpro-animate-service"
-          className="group inline-flex items-center gap-1.5 text-sm text-text-tertiary hover:text-text transition-colors duration-200"
-        >
-          <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
-          Back to PointerPro Animate Service
-        </Link>
-
-        <div className="mt-2 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary border border-border">
-              <TerminalIcon className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-text">
-                PointerPro Animate Service — Live Demo
-              </h1>
-              <p className="text-xs sm:text-sm text-text-secondary">
-                C11 · POSIX Signals &amp; Named FIFOs · Thread Pool · FFmpeg MP4
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              disabled={!sessionId || serverPid === null}
-              onClick={() => {
-                setMediaModalOpen(true);
-                void refreshFiles();
-              }}
-              aria-label="Videos and Sprites"
-              title="Videos & Sprites"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text disabled:opacity-45 transition-colors cursor-pointer disabled:cursor-not-allowed"
-            >
-              <Film className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setServerModalOpen(true)}
-              aria-label="Configure or Restart Server"
-              title="Server Config / Restart"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              aria-label="RPC Commands & Color Picker"
-              title="RPC Commands & Help"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
-            >
-              <HelpCircle className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Multi-Tab Terminal Container */}
-      <div className="mt-4 flex min-h-0 flex-1 flex-col rounded-2xl border border-border bg-zinc-950 overflow-hidden shadow-sm">
-        {/* Responsive Tab Strip */}
-        <div
-          ref={tabStripRef}
-          className="relative flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-zinc-900/80 px-3 py-2"
-        >
-          <div className="flex min-w-0 items-center gap-1.5">
-            {visibleTabs.map((tab) => {
-              const active = tab.tabId === activeTabId;
-              return (
-                <div
-                  key={tab.tabId}
-                  className={`group flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                      : 'border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTabId(tab.tabId);
-                      setOverflowOpen(false);
-                    }}
-                    className="flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {tab.kind === 'server' ? (
-                      <Server className="h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <Users className="h-3.5 w-3.5 shrink-0" />
-                    )}
-                    <span className="truncate max-w-[74px]">{tab.title}</span>
-                    {!tab.alive && (
-                      <span className="rounded bg-white/10 px-1 py-0.5 text-[9px] uppercase text-zinc-400">
-                        Exit
-                      </span>
-                    )}
-                  </button>
-
-                  {tab.kind === 'client' && (
-                    <button
-                      type="button"
-                      onClick={() => handleCloseClientTab(tab.tabId)}
-                      aria-label={`Close ${tab.title}`}
-                      className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-zinc-200 cursor-pointer"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-
-            {hiddenTabs.length > 0 && (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setOverflowOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 cursor-pointer"
-                  title="More terminal tabs"
-                >
-                  <MoreHorizontal className="h-3.5 w-3.5" />
-                  <span>{hiddenTabs.length}</span>
-                </button>
-
-                {overflowOpen && (
-                  <div className="absolute top-full left-0 z-30 mt-1.5 min-w-[180px] rounded-xl border border-white/15 bg-zinc-900 p-1.5 shadow-xl">
-                    {hiddenTabs.map((tab) => (
-                      <div
-                        key={tab.tabId}
-                        className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveTabId(tab.tabId);
-                            setOverflowOpen(false);
-                          }}
-                          className="flex flex-1 items-center gap-2 text-left cursor-pointer"
-                        >
-                          {tab.kind === 'server' ? (
-                            <Server className="h-3.5 w-3.5 text-emerald-400" />
-                          ) : (
-                            <Users className="h-3.5 w-3.5 text-zinc-400" />
-                          )}
-                          <span>{tab.title}</span>
-                          {!tab.alive && (
-                            <span className="text-[10px] text-zinc-500">(exited)</span>
-                          )}
-                        </button>
-                        {tab.kind === 'client' && (
-                          <button
-                            type="button"
-                            onClick={() => handleCloseClientTab(tab.tabId)}
-                            className="rounded p-0.5 text-zinc-500 hover:text-zinc-200 cursor-pointer"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            disabled={serverPid === null || startingServer}
-            onClick={() => sendWsJson({ type: 'new_client' })}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New Client
-          </button>
-        </div>
-
-        {/* Active PTY Panes */}
+      <TerminalWindow
+        header={tabStrip}
+        footer={wsError && <TerminalErrorBar>{wsError}</TerminalErrorBar>}
+      >
         {tabs.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-zinc-400">
+          <TerminalEmptyState>
             {startingServer ? (
               <>
                 <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
-                <p className="text-sm">Starting isolated C animation server &amp; Client 1...</p>
+                <p>Starting isolated C animation server &amp; Client 1...</p>
               </>
             ) : (
               <>
                 <Server className="h-7 w-7 text-zinc-500" />
-                <p className="text-sm">Configure thread pool size &amp; users.txt to start the server.</p>
-                <button
-                  type="button"
-                  onClick={() => setServerModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
-                >
+                <p>Configure thread pool size &amp; users.txt to start the server.</p>
+                <DemoButton variant="primary" size="sm" onClick={() => setServerModalOpen(true)}>
                   <Play className="h-3.5 w-3.5" />
                   Start Server
-                </button>
+                </DemoButton>
               </>
             )}
-          </div>
+          </TerminalEmptyState>
         ) : (
           tabs.map((tab) => (
             <TerminalPane
@@ -771,307 +723,211 @@ export function Comp2017Demo() {
             />
           ))
         )}
+      </TerminalWindow>
 
-        {wsError && (
-          <div className="shrink-0 border-t border-red-500/30 bg-red-950/80 px-4 py-2 text-xs text-red-200">
-            {wsError}
-          </div>
-        )}
-      </div>
-
-      {/* Server Config / Startup Modal */}
       {serverModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-          onClick={() => {
-            if (tabs.length > 0) setServerModalOpen(false);
-          }}
+        <Modal
+          title={serverPid !== null ? 'Restart Server Configuration' : 'Start PointerPro Server'}
+          description={
+            <>
+              <code>animate_server</code> reads <code>users.txt</code> once at startup and spawns{' '}
+              <code>pool_size</code> worker threads. <strong>Client 1</strong> connects
+              automatically.
+            </>
+          }
+          dismissible={tabs.length > 0}
+          onClose={() => setServerModalOpen(false)}
         >
-          <div
-            className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="font-heading text-lg font-semibold text-text">
-                  {serverPid !== null ? 'Restart Server Configuration' : 'Start PointerPro Server'}
-                </h2>
-                <p className="mt-1 text-xs text-text-secondary">
-                  <code>animate_server</code> reads <code>users.txt</code> once at startup and spawns{' '}
-                  <code>pool_size</code> worker threads. <strong>Client 1</strong> connects automatically.
-                </p>
-              </div>
-              {tabs.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setServerModalOpen(false)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-hover cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+          <div className="space-y-4">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium text-text">
+                Worker Thread Pool Size (<code>pool_size</code>, 1–16)
+              </span>
+              <input
+                type="number"
+                min={1}
+                max={16}
+                value={poolSizeInput}
+                onChange={(e) => setPoolSizeInput(Number(e.target.value))}
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm text-text font-mono focus:border-primary focus:outline-none"
+              />
+            </label>
 
-            <div className="mt-5 space-y-4">
-              <label className="block space-y-1.5">
+            <label className="block space-y-1.5">
+              <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-text">
-                  Worker Thread Pool Size (<code>pool_size</code>, 1–16)
+                  <code>users.txt</code> (<code>username balance</code> per line)
                 </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={16}
-                  value={poolSizeInput}
-                  onChange={(e) => setPoolSizeInput(Number(e.target.value))}
-                  className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-sm text-text font-mono focus:border-primary focus:outline-none"
-                />
-              </label>
-
-              <label className="block space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-text">
-                    <code>users.txt</code> (<code>username balance</code> per line)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setUsersTxtInput(DEFAULT_USERS_TXT)}
-                    className="text-[11px] text-primary hover:underline cursor-pointer"
-                  >
-                    Reset Presets
-                  </button>
-                </div>
-                <textarea
-                  rows={5}
-                  value={usersTxtInput}
-                  onChange={(e) => setUsersTxtInput(e.target.value)}
-                  spellCheck={false}
-                  className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-xs text-text font-mono focus:border-primary focus:outline-none"
-                />
-              </label>
-            </div>
-
-            <div className="mt-5 flex items-center justify-end gap-2">
-              {tabs.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setServerModalOpen(false)}
-                  className="rounded-lg border border-border px-3.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-hover cursor-pointer"
+                <DemoButton
+                  variant="ghost"
+                  className="text-[11px]"
+                  onClick={() => setUsersTxtInput(DEFAULT_USERS_TXT)}
                 >
-                  Cancel
-                </button>
+                  Reset Presets
+                </DemoButton>
+              </div>
+              <textarea
+                rows={5}
+                value={usersTxtInput}
+                onChange={(e) => setUsersTxtInput(e.target.value)}
+                spellCheck={false}
+                className="w-full rounded-xl border border-border bg-bg px-3 py-2 text-xs text-text font-mono focus:border-primary focus:outline-none"
+              />
+            </label>
+
+            <div className="flex items-center justify-end gap-2">
+              {tabs.length > 0 && (
+                <DemoButton onClick={() => setServerModalOpen(false)}>Cancel</DemoButton>
               )}
-              <button
-                type="button"
+              <DemoButton
+                variant="primary"
                 disabled={!wsConnected || startingServer}
                 onClick={handleStartServer}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
               >
                 {startingServer ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-4 w-4" />
                 )}
                 {serverPid !== null ? 'Restart Server' : 'Start Server'}
-              </button>
+              </DemoButton>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
-      {/* Rendered Videos & Sprites Modal */}
       {mediaModalOpen && sessionId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-          onClick={() => setMediaModalOpen(false)}
+        <Modal
+          title="Rendered Videos & BMPv5 Sprites"
+          description={
+            <>
+              Preview compressed <code>.mp4</code> animations from <code>generate</code> or upload
+              images converted to ARGB32 BMPv5 for <code>create_sprite</code>.
+            </>
+          }
+          size="xl"
+          onClose={() => setMediaModalOpen(false)}
+          headerActions={
+            <DemoButton size="sm" onClick={() => void refreshFiles()}>
+              <RefreshCw className={`h-3.5 w-3.5 ${loadingFiles ? 'animate-spin' : ''}`} />
+              Refresh
+            </DemoButton>
+          }
         >
-          <div
-            className="flex max-h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-border bg-surface shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-border px-6 py-4">
-              <div>
-                <h2 className="font-heading text-lg font-semibold text-text">
-                  Rendered Videos &amp; BMPv5 Sprites
-                </h2>
-                <p className="text-xs text-text-secondary">
-                  Preview compressed <code>.mp4</code> animations from <code>generate</code> or upload
-                  images converted to ARGB32 BMPv5 for <code>create_sprite</code>.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void refreshFiles()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text cursor-pointer"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${loadingFiles ? 'animate-spin' : ''}`} />
-                  Refresh
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMediaModalOpen(false)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-hover cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+            {/* Video Player & MP4 List */}
+            <div className="space-y-3 md:col-span-7">
+              <h3 className="eyebrow">Generated MP4 Animations ({mp4Files.length})</h3>
+
+              {selectedVideo ? (
+                <div className="overflow-hidden rounded-xl border border-border bg-black">
+                  <video
+                    key={`${selectedVideo}-${videoBust}`}
+                    src={`/api/comp2017/${sessionId}/videos/${encodeURIComponent(selectedVideo)}?v=${videoBust}`}
+                    controls
+                    playsInline
+                    className="max-h-72 w-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-border bg-bg/50 px-6 text-center text-xs text-text-tertiary">
+                  <p className="leading-relaxed">
+                    No <code className="font-mono text-text-secondary">.mp4</code> animations
+                    rendered yet. Run{' '}
+                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-text-secondary whitespace-nowrap">
+                      generate &lt;cid&gt; demo 0 3 15
+                    </code>{' '}
+                    in a client tab, then click Refresh.
+                  </p>
+                </div>
+              )}
+
+              {mp4Files.length > 0 && (
+                <ul className="divide-y divide-border rounded-xl border border-border bg-bg/50">
+                  {mp4Files.map((file) => (
+                    <li
+                      key={file.name}
+                      className={`flex items-center justify-between gap-3 px-3.5 py-2 text-xs ${
+                        selectedVideo === file.name ? 'bg-primary-soft/50 text-text' : 'text-text-secondary'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedVideo(file.name)}
+                        className="flex flex-1 items-center gap-2 text-left font-mono cursor-pointer"
+                      >
+                        <Play className="h-3.5 w-3.5 text-primary" />
+                        <span>{file.name}</span>
+                        <span className="text-[11px] text-text-tertiary">({formatBytes(file.size)})</span>
+                      </button>
+                      <a
+                        href={`/api/comp2017/${sessionId}/videos/${encodeURIComponent(file.name)}?download=1`}
+                        download={file.name}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text transition-colors"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-y-auto p-6 md:grid-cols-12">
-              {/* Video Player & MP4 List */}
-              <div className="space-y-3 md:col-span-7">
-                <h3 className="font-heading text-sm font-semibold text-text">
-                  Generated MP4 Animations ({mp4Files.length})
-                </h3>
-
-                {selectedVideo ? (
-                  <div className="overflow-hidden rounded-xl border border-border bg-black">
-                    <video
-                      key={`${selectedVideo}-${videoBust}`}
-                      src={`/api/comp2017/${sessionId}/videos/${encodeURIComponent(selectedVideo)}?v=${videoBust}`}
-                      controls
-                      playsInline
-                      className="max-h-72 w-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-border bg-bg/50 px-6 text-center text-xs text-text-tertiary">
-                    <p className="leading-relaxed">
-                      No <code className="font-mono text-text-secondary">.mp4</code> animations
-                      rendered yet. Run{' '}
-                      <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-text-secondary whitespace-nowrap">
-                        generate &lt;cid&gt; demo 0 3 15
-                      </code>{' '}
-                      in a client tab, then click Refresh.
-                    </p>
-                  </div>
-                )}
-
-                {mp4Files.length > 0 && (
-                  <div className="space-y-1.5">
-                    {mp4Files.map((file) => (
-                      <div
-                        key={file.name}
-                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
-                          selectedVideo === file.name
-                            ? 'border-primary/50 bg-primary-soft/50 text-text'
-                            : 'border-border bg-bg/60 text-text-secondary'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setSelectedVideo(file.name)}
-                          className="flex flex-1 items-center gap-2 text-left font-mono cursor-pointer"
-                        >
-                          <Play className="h-3.5 w-3.5 text-primary" />
-                          <span>{file.name}</span>
-                          <span className="text-[11px] text-text-tertiary">
-                            ({formatBytes(file.size)})
-                          </span>
-                        </button>
-                        <a
-                          href={`/api/comp2017/${sessionId}/videos/${encodeURIComponent(file.name)}?download=1`}
-                          download={file.name}
-                          className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-text hover:bg-surface-hover"
-                        >
-                          <Download className="h-3 w-3" />
-                          Download
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                )}
+            {/* BMPv5 Sprites */}
+            <div className="space-y-3 md:col-span-5">
+              <div className="flex items-center justify-between">
+                <h3 className="eyebrow">Workspace Sprites ({bmpFiles.length})</h3>
+                <DemoButton
+                  variant="primary"
+                  size="sm"
+                  disabled={uploadingSprite}
+                  onClick={() => spriteFileInputRef.current?.click()}
+                >
+                  {uploadingSprite ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  Upload Sprite
+                </DemoButton>
               </div>
 
-              {/* BMPv5 Sprites */}
-              <div className="space-y-3 md:col-span-5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-heading text-sm font-semibold text-text">
-                    Workspace Sprites ({bmpFiles.length})
-                  </h3>
-                  <button
-                    type="button"
-                    disabled={uploadingSprite}
-                    onClick={() => spriteFileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                  >
-                    {uploadingSprite ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="h-3.5 w-3.5" />
-                    )}
-                    Upload Sprite
-                  </button>
-                </div>
+              <p className="text-xs text-text-tertiary">
+                Any uploaded PNG, JPEG, WebP, or BMP is automatically resized (&le;128px) and
+                converted to 32-bit ARGB BMPv5.
+              </p>
 
-                <p className="text-[11px] text-text-tertiary">
-                  Any uploaded PNG, JPEG, WebP, or BMP is automatically resized (&le;128px) and
-                  converted to 32-bit ARGB BMPv5.
-                </p>
+              {mediaNotice && <Notice tone="success">{mediaNotice}</Notice>}
+              {mediaError && <Notice tone="error">{mediaError}</Notice>}
 
-                {mediaNotice && (
-                  <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
-                    {mediaNotice}
-                  </div>
-                )}
-                {mediaError && (
-                  <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-                    {mediaError}
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
+              {bmpFiles.length > 0 && (
+                <ul className="divide-y divide-border rounded-xl border border-border bg-bg/50">
                   {bmpFiles.map((bmp) => (
-                    <div
-                      key={bmp.name}
-                      className="flex items-center justify-between rounded-xl border border-border bg-bg/60 px-3 py-2 text-xs"
-                    >
-                      <span className="font-mono text-text">{bmp.name}</span>
-                      <span className="text-[11px] text-text-tertiary">
-                        {formatBytes(bmp.size)}
-                      </span>
-                    </div>
+                    <li key={bmp.name} className="flex items-center justify-between px-3.5 py-2 text-xs">
+                      <code className="font-mono text-text">{bmp.name}</code>
+                      <span className="text-[11px] text-text-tertiary">{formatBytes(bmp.size)}</span>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              )}
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
-      {/* Help Modal */}
       {helpOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-          onClick={() => setHelpOpen(false)}
+        <Modal
+          title="PointerPro Animate RPC Reference & Color Tool"
+          description="Colors in RPC commands use unsigned base-10 32-bit ARGB integers."
+          size="lg"
+          onClose={() => setHelpOpen(false)}
         >
-          <div
-            className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl border border-border bg-surface shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-border px-6 py-4">
-              <div>
-                <h2 className="font-heading text-lg font-semibold text-text">
-                  PointerPro Animate RPC Reference &amp; Color Tool
-                </h2>
-                <p className="text-xs text-text-secondary">
-                  Colors in RPC commands use unsigned base-10 32-bit ARGB integers.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setHelpOpen(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-hover cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto px-6 py-5 space-y-5">
-              {/* Quickstart Sequence */}
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 text-xs space-y-1.5">
-                <div className="font-semibold text-emerald-400">Quick-Start Session Example</div>
-                <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-text-secondary">
+          <div className="space-y-5">
+            {/* Quickstart Sequence */}
+            <div>
+              <h3 className="eyebrow mb-2">Quick-Start Session Example</h3>
+              <pre className="overflow-x-auto rounded-xl border border-border bg-bg/50 px-3.5 py-3 font-mono text-xs leading-relaxed text-text-secondary">
 {`Login alice
 create_canvas 240 320 0
 create_circle 20 4293870660 1
@@ -1082,53 +938,49 @@ set_animation_params 1 60 0 0 0
 set_animation_params 2 -40 10 0 0
 generate 1 demo 0 3 15
 Disconnect`}
-                </pre>
-              </div>
+              </pre>
+            </div>
 
-              {/* Base-10 ARGB Color Calculator */}
-              <div className="rounded-xl border border-border bg-bg/60 p-3.5">
-                <div className="text-xs font-semibold text-text">ARGB Base-10 Color Calculator</div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-4 text-xs">
-                  <label className="inline-flex items-center gap-2 text-text-secondary">
-                    <span>RGB</span>
-                    <input
-                      type="color"
-                      value={pickerHex}
-                      onChange={(e) => setPickerHex(e.target.value)}
-                      className="h-7 w-10 cursor-pointer rounded border border-border bg-transparent"
-                    />
-                  </label>
-                  <label className="inline-flex items-center gap-2 text-text-secondary">
-                    <span>
-                      Alpha (
-                      <span className="font-mono">
-                        {String(pickerAlpha).padStart(3, '0')}
-                      </span>
-                      )
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={255}
-                      value={pickerAlpha}
-                      onChange={(e) => setPickerAlpha(Number(e.target.value))}
-                      className="w-24 accent-primary"
-                    />
-                  </label>
-                  <div className="ml-auto flex items-center gap-2">
-                    <span className="text-text-tertiary">color_t =</span>
-                    <code className="rounded-md border border-border bg-surface px-2.5 py-1 font-mono font-semibold text-primary">
-                      {colorUint32}
-                    </code>
-                  </div>
+            {/* Base-10 ARGB Color Calculator */}
+            <div>
+              <h3 className="eyebrow mb-2">ARGB Base-10 Color Calculator</h3>
+              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-bg/50 px-3.5 py-3 text-xs">
+                <label className="inline-flex items-center gap-2 text-text-secondary">
+                  <span>RGB</span>
+                  <input
+                    type="color"
+                    value={pickerHex}
+                    onChange={(e) => setPickerHex(e.target.value)}
+                    className="h-7 w-10 cursor-pointer rounded border border-border bg-transparent"
+                  />
+                </label>
+                <label className="inline-flex items-center gap-2 text-text-secondary">
+                  <span>
+                    Alpha (
+                    <span className="font-mono">{String(pickerAlpha).padStart(3, '0')}</span>)
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={255}
+                    value={pickerAlpha}
+                    onChange={(e) => setPickerAlpha(Number(e.target.value))}
+                    className="w-24 accent-primary"
+                  />
+                </label>
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="text-text-tertiary">color_t =</span>
+                  <code className="rounded-md border border-border bg-surface px-2.5 py-1 font-mono font-semibold text-primary">
+                    {colorUint32}
+                  </code>
                 </div>
               </div>
-              
-              <CommandGroupList groups={COMMAND_GROUPS} />
             </div>
+
+            <CommandGroupList groups={COMMAND_GROUPS} />
           </div>
-        </div>
+        </Modal>
       )}
-    </section>
+    </DemoPage>
   );
 }

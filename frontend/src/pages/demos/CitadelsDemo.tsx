@@ -1,10 +1,6 @@
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FitAddon } from '@xterm/addon-fit';
-import { Terminal } from '@xterm/xterm';
-import '@xterm/xterm/css/xterm.css';
+import type { Terminal } from '@xterm/xterm';
 import {
-  ArrowLeft,
   Download,
   ExternalLink,
   HelpCircle,
@@ -12,9 +8,12 @@ import {
   Save,
   Terminal as TerminalIcon,
   Upload,
-  X,
 } from 'lucide-react';
 import { CommandGroupList } from '../../components/CommandGroupList';
+import { DemoButton, DemoIconButton, DemoPage, Notice } from '../../components/demo/DemoPage';
+import { Modal } from '../../components/demo/Modal';
+import { TerminalWindow } from '../../components/demo/TerminalWindow';
+import { ansi, createTerminal } from '../../lib/terminal';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const MAX_SAVE_BYTES = 512 * 1024;
@@ -193,44 +192,14 @@ export function CitadelsDemo() {
   }, []);
 
   useEffect(() => {
-    if (!showHelp && !showSaves) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (showSaves) closeSaves();
-        if (showHelp) closeHelp();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showHelp, showSaves, closeHelp, closeSaves]);
-
-  useEffect(() => {
     const hostEl = terminalContainerRef.current;
     if (!hostEl) return;
 
-    const term = new Terminal({
-      cursorBlink: true,
-      convertEol: false,
-      fontFamily: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-      fontSize: 13.5,
-      lineHeight: 1.35,
-      scrollback: 3000,
-      theme: {
-        background: '#0b1120',
-        foreground: '#e2e8f0',
-        cursor: '#818cf8',
-        selectionBackground: '#312e81',
-      },
-    });
-
-    const fitAddon = new FitAddon();
-    term.loadAddon(fitAddon);
-    term.open(hostEl);
-    fitAddon.fit();
+    const { term, fit: fitAddon } = createTerminal(hostEl);
     term.focus();
 
     termRef.current = term;
-    term.writeln('\x1b[36m[Starting isolated Citadels Java 17 sandbox...]\x1b[0m');
+    term.writeln(ansi.info('[Starting isolated Citadels Java 17 sandbox...]'));
 
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(`${proto}//${window.location.host}/ws/citadels`);
@@ -351,234 +320,128 @@ export function CitadelsDemo() {
   }, []);
 
   return (
-    <section className="w-full max-w-6xl mx-auto flex min-h-0 flex-1 flex-col px-6 pt-22 pb-6">
-      {/* Top Bar */}
-      <div className="shrink-0">
-        <Link
-          to="/projects/citadel-game"
-          className="group inline-flex items-center gap-1.5 text-sm text-text-tertiary hover:text-text transition-colors duration-200"
-        >
-          <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
-          Back to Citadel Game
-        </Link>
-
-        <div className="mt-2 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary border border-border">
-              <TerminalIcon className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-text">
-                Citadel Game — Interactive CLI Demo
-              </h1>
-              <p className="text-xs sm:text-sm text-text-secondary">
-                Java 17 · Ephemeral Docker Sandbox · xterm.js
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={openSaves}
-              aria-label="Save files"
-              title="Download / Upload Save Files"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full card card-hover text-text-secondary hover:text-text cursor-pointer"
-            >
-              <Save className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowHelp(true)}
-              aria-label="Help"
-              title="Help"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full card card-hover text-text-secondary hover:text-text cursor-pointer"
-            >
-              <HelpCircle className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Full-Height xterm.js Terminal Panel */}
-      <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120] shadow-xl">
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2 text-xs text-slate-400">
-          <span className="font-mono">interactive-pty — citadels.jar</span>
-          <span>Click inside the terminal to type commands</span>
-        </div>
-        <div className="min-h-0 flex-1 p-2">
+    <DemoPage
+      backTo="/projects/citadel-game"
+      backLabel="Back to Citadel Game"
+      icon={TerminalIcon}
+      title="Citadel Game — Interactive CLI Demo"
+      subtitle="Java 17 · Ephemeral Docker Sandbox · xterm.js"
+      actions={
+        <>
+          <DemoIconButton label="Download / Upload Save Files" onClick={openSaves}>
+            <Save className="h-5 w-5" />
+          </DemoIconButton>
+          <DemoIconButton label="Help" onClick={() => setShowHelp(true)}>
+            <HelpCircle className="h-5 w-5" />
+          </DemoIconButton>
+        </>
+      }
+    >
+      <TerminalWindow title="interactive-pty — citadels.jar" hint="Click inside the terminal to type commands">
+        <div className="min-h-0 flex-1 p-3">
           <div ref={terminalContainerRef} className="h-full w-full" />
         </div>
-      </div>
+      </TerminalWindow>
 
-      {/* Save Files Modal */}
       {showSaves && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
-          onClick={closeSaves}
+        <Modal
+          title="Save Files"
+          description={
+            <>
+              Upload a local <code className="font-mono text-xs">.json</code> save or download saves
+              created in the terminal.
+            </>
+          }
+          onClose={closeSaves}
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="citadels-saves-title"
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
-              <div>
-                <h2 id="citadels-saves-title" className="font-heading text-xl font-semibold text-text">
-                  Save Files
-                </h2>
-                <p className="mt-1 text-sm text-text-secondary">
-                  Upload a local <code className="font-mono text-xs">.json</code> save or download saves created in the terminal.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeSaves}
-                aria-label="Close save files"
-                className="rounded-full p-1.5 text-text-tertiary hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
+          <div className="space-y-5">
+            <div>
+              <h3 className="eyebrow mb-2">Upload Save</h3>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleUploadChange}
+                className="hidden"
+              />
+              <DemoButton variant="primary" onClick={() => fileInputRef.current?.click()}>
+                <Upload className="h-4 w-4" />
+                Upload .json Save
+              </DemoButton>
             </div>
 
-            <div className="mt-5 space-y-5">
-              {/* Upload Section */}
-              <div>
-                <h3 className="eyebrow mb-2">Upload Save</h3>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleUploadChange}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors cursor-pointer"
-                >
-                  <Upload className="h-4 w-4" />
-                  Upload .json Save
-                </button>
+            {saveNotice && <Notice tone="success">{saveNotice}</Notice>}
+            {saveError && <Notice tone="error">{saveError}</Notice>}
+
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="eyebrow">Sandbox Saves (/game)</h3>
+                <DemoButton size="sm" onClick={requestSaveList} disabled={loadingSaves}>
+                  <RefreshCw className={`h-3.5 w-3.5 ${loadingSaves ? 'animate-spin' : ''}`} />
+                  Refresh
+                </DemoButton>
               </div>
 
-              {saveNotice && (
-                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-800">
-                  {saveNotice}
+              {saveFiles.length === 0 ? (
+                <p className="rounded-xl border border-border bg-bg/50 px-3.5 py-3 text-sm text-text-secondary">
+                  {loadingSaves ? (
+                    'Loading save files...'
+                  ) : (
+                    <>
+                      No save files in this session yet. Type{' '}
+                      <code className="font-mono text-xs text-primary">save mygame</code> in the
+                      terminal, then click Refresh.
+                    </>
+                  )}
                 </p>
-              )}
-
-              {saveError && (
-                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-800">
-                  {saveError}
-                </p>
-              )}
-
-              {/* Download Section */}
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="eyebrow">Sandbox Saves (/game)</h3>
-                  <button
-                    type="button"
-                    onClick={requestSaveList}
-                    disabled={loadingSaves}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-surface-hover hover:text-text transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw className={`h-3.5 w-3.5 ${loadingSaves ? 'animate-spin' : ''}`} />
-                    Refresh
-                  </button>
-                </div>
-
-                {loadingSaves && saveFiles.length === 0 ? (
-                  <p className="rounded-xl border border-border bg-bg/50 px-3.5 py-3 text-sm text-text-secondary">
-                    Loading save files...
-                  </p>
-                ) : saveFiles.length === 0 ? (
-                  <p className="rounded-xl border border-border bg-bg/50 px-3.5 py-3 text-sm text-text-secondary">
-                    No save files in this session yet. Type{' '}
-                    <code className="font-mono text-xs text-primary">save mygame</code> in the terminal, then click Refresh.
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-border rounded-xl border border-border bg-bg/50">
-                    {saveFiles.map((file) => (
-                      <li key={file} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                        <code className="font-mono text-xs sm:text-sm text-text">{file}</code>
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadSave(file)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Download
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Input Formats & Game Rules Modal */}
-      {showHelp && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
-          onClick={closeHelp}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="citadels-help-title"
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
-              <div>
-                <h2 id="citadels-help-title" className="font-heading text-xl font-semibold text-text">
-                  Citadels CLI Reference &amp; Rules
-                </h2>
-                <p className="mt-1 text-sm text-text-secondary">
-                  Commands are case-insensitive unless otherwise noted. Press Enter after each input.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeHelp}
-                aria-label="Close help"
-                className="rounded-full p-1.5 text-text-tertiary hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-5">
-              <CommandGroupList groups={COMMAND_GROUPS} />
-
-              <div>
-                <h3 className="eyebrow mb-2">Game Rules &amp; Documentation</h3>
-                <div className="flex flex-col gap-2">
-                  {RULES_LINKS.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-between rounded-xl border border-border bg-bg/50 px-3.5 py-2.5 text-sm font-medium text-text hover:border-border-hover hover:bg-surface-hover transition-colors"
-                    >
-                      <span>{link.label}</span>
-                      <ExternalLink className="h-4 w-4 text-text-tertiary" />
-                    </a>
+              ) : (
+                <ul className="divide-y divide-border rounded-xl border border-border bg-bg/50">
+                  {saveFiles.map((file) => (
+                    <li key={file} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                      <code className="font-mono text-xs sm:text-sm text-text">{file}</code>
+                      <DemoButton size="sm" onClick={() => handleDownloadSave(file)}>
+                        <Download className="h-3.5 w-3.5" />
+                        Download
+                      </DemoButton>
+                    </li>
                   ))}
-                </div>
+                </ul>
+              )}
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {showHelp && (
+        <Modal
+          title="Citadels CLI Reference & Rules"
+          description="Commands are case-insensitive unless otherwise noted. Press Enter after each input."
+          size="lg"
+          onClose={closeHelp}
+        >
+          <div className="space-y-5">
+            <CommandGroupList groups={COMMAND_GROUPS} />
+
+            <div>
+              <h3 className="eyebrow mb-2">Game Rules & Documentation</h3>
+              <div className="flex flex-col gap-2">
+                {RULES_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-between rounded-xl border border-border bg-bg/50 px-3.5 py-2.5 text-sm font-medium text-text hover:border-border-hover hover:bg-surface-hover transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <ExternalLink className="h-4 w-4 text-text-tertiary" />
+                  </a>
+                ))}
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
-    </section>
+    </DemoPage>
   );
 }
