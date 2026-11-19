@@ -53,7 +53,16 @@ The application is architected around a high-performance **FastAPI** asynchronou
 ### Technical Implementation
 - **Frontend Lore Studio**: Rich Markdown/MDX authoring powered by \`@mdxeditor/editor\` with live preview and interactive UI components.
 - **Security & Caching**: Cookie-based session authentication with Redis sliding expiry (3600s), per-IP and per-email rate limiting, and S3-compatible (AWS S3 / Cloudflare R2) media storage with Pillow validation.
-- **Automated Testing**: Self-contained test suite with in-memory service fakes for isolated, deterministic execution.`,
+- **Automated Testing**: Self-contained test suite with in-memory service fakes for isolated, deterministic execution.
+
+---
+
+### Live Demo & Preset Accounts
+Try exploring the two seeded worlds (**The Shattered Isles of Aethelgard** and **Kepler-9 Deep Orbital**), inspecting their entity knowledge graphs, editing lore in the MDX studio, and testing Gemini AI proposals.
+
+- **Creator Account**: \`demo@openworld.com\` / \`Demo1234!\`
+
+*Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Technical Lead & Project Manager',
     githubUrl: 'https://github.com/HenryShaoR/SOFT3888',
     demoUrl: 'https://openworld.ruihengshao.com',
@@ -97,7 +106,17 @@ The platform is built on **Java 21** and **Spring Boot 4.1.1** (Gradle), offerin
 ### Testing & Engineering Standards
 - **Integration Testing with Testcontainers**: Automated test suite utilizing **Testcontainers PostgreSQL** to run end-to-end database tests against real containerized PostgreSQL instances.
 - **Quality Metrics**: Full test automation using JUnit 5 and **JaCoCo** code coverage reporting.
-- **Security**: Time-based One-Time Password (TOTP 2FA) multi-factor authentication (\`dev.samstevens.totp\`) and role-based access control.`,
+- **Security**: Time-based One-Time Password (TOTP 2FA) multi-factor authentication (\`dev.samstevens.totp\`) and role-based access control.
+
+---
+
+### Live Demo & Preset Accounts
+Browse the 6 seeded catalog editions (\`Designing Data-Intensive Applications\`, \`Clean Code\`, \`Dune\`, \`Project Hail Mary\`, \`A Wizard of Earthsea\`, and \`Sapiens\`), query books via REST or GraphQL, read reviews, try the AI book recommendation chatbot, or inspect admin workflows.
+
+- **Reader Account**: \`demo@openbooks.com\` / \`Demo1234!\`
+- **Admin Account**: \`admin@openbooks.com\` / \`Demo1234!\`
+
+*Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Developer & Testing Lead',
     githubUrl: 'https://github.com/HenryShaoR/ELEC5619',
     demoUrl: 'https://openbooks.ruihengshao.com',
@@ -140,7 +159,17 @@ Built with a modular **Django** backend organized into nine domain services (\`a
 - **Student Verification & TOTP 2FA**: Strict university email verification (.edu) with timed verification tokens, paired with Time-based One-Time Password (TOTP) two-factor authentication and QR code setup.
 - **Stripe Connect Marketplace**: Full integration with Stripe Connect marketplace architecture, managing payment holds, platform application fees, and secure seller balance transfers.
 - **Decentralized Community Moderation**: User-driven reporting and dispute appeal mechanism allowing community dispute reviews rather than relying solely on centralized administrators.
-- **Production DevOps**: Fully containerized with Docker Compose; production deployment orchestrated with host **Nginx** reverse proxying static assets and proxying WebSocket traffic.`,
+- **Production DevOps**: Fully containerized with Docker Compose; production deployment orchestrated with host **Nginx** reverse proxying static assets and proxying WebSocket traffic.
+
+---
+
+### Live Demo & Preset Accounts
+Browse 28 seeded campus listings, test real-time buyer–seller WebSocket chat and offers, inspect active/completed order workflows, or vote on open community moderation reports.
+
+- **Student Accounts** (password \`abcd1234\`): \`alice@uni.edu\`, \`bob@uni.edu\`, \`charlie@uni.edu\`, \`diana@uni.edu\`
+- **Admin Account** (password \`abcd1234\`): \`admin@uni.edu\`
+
+*Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Technical Lead & Full-Stack Developer',
     githubUrl: 'https://github.com/HenryShaoR/ELEC3609',
     demoUrl: 'https://unimarket.ruihengshao.com',
@@ -279,7 +308,17 @@ Built as a decoupled client/server architecture orchestrated via a unified top-l
 ### Engineering & Quality Assurance
 - **Express 5 REST APIs**: Modular service routing separating articles, chatrooms, user accounts, and email verification.
 - **Comprehensive API & Data Dictionaries**: Includes complete system specifications documented in \`OAText API Dictionary.xlsx\` and \`OAText Data Dictionary.xlsx\`.
-- **Automated Testing Suite**: Unit and integration test coverage implemented using **Jest 29**, Babel, and **Supertest**.`,
+- **Automated Testing Suite**: Unit and integration test coverage implemented using **Jest 29**, Babel, and **Supertest**.
+
+---
+
+### Live Demo & Preset Accounts
+Read the seeded articles (\`Designing Resilient Real-Time Systems\` and \`Welcome to the OAText Author Studio\`), draft and publish new stories in the Authoring Studio, bookmark articles to your library, or open two sessions (\`demo-author\` and \`demo-reader\`) to test live WebSocket chat.
+
+- **Author Account (\`demo-author\`)**: \`demo@oatext.com\` / \`Demo1234!\`
+- **Reader Account (\`demo-reader\`)**: \`reader@oatext.com\` / \`Demo1234!\`
+
+*Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Full-Stack Developer',
     githubUrl: 'https://github.com/HenryShaoR/OAText',
     demoUrl: 'https://oatext.ruihengshao.com',
