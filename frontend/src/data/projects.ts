@@ -353,9 +353,15 @@ Read the seeded articles (\`Designing Resilient Real-Time Systems\` and \`Welcom
 
 ### Rules Engine & Build Automation
 - **End-Game Scoring & Rules Engine**: Accurate scoring calculation evaluating base district costs, complete city bonuses (first finisher vs subsequent finishers), and all-five-colors diversity bonuses.
-- **Build & Quality Engineering**: Managed via **Gradle** with automated test suites verifying edge-case rule enforcement and character interactions; architectural modeling verified via comprehensive UML class and sequence diagrams.`,
+- **Build & Quality Engineering**: Managed via **Gradle** with automated test suites verifying edge-case rule enforcement and character interactions; architectural modeling verified via comprehensive UML class and sequence diagrams.
+
+---
+
+### Live Demo
+Play an interactive match against 3–6 heuristic AI opponents directly in the browser via an \`xterm.js\` web terminal backed by an isolated ephemeral Docker container (\`256 MB RAM\`, \`network: none\`), complete with an in-page Help reference for CLI input formats and game rules and live mid-game JSON state serialization (\`save demo.json\` / \`load demo.json\`).`,
     role: 'Sole Developer',
     githubUrl: 'https://github.com/HenryShaoR/INFO1113Assignment2',
+    demoUrl: '/projects/citadel-game/demo',
   },
   {
     slug: 'pointerpro-animate-service',

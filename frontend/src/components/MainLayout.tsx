@@ -133,39 +133,44 @@ function ScrollToTop() {
 }
 
 export function MainLayout() {
+  const { pathname } = useLocation();
+  const isDemoPage = pathname.endsWith('/demo');
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={isDemoPage ? 'h-dvh overflow-hidden flex flex-col' : 'min-h-screen flex flex-col'}>
       <ScrollToTop />
       <Background />
       <Navbar />
 
-      <main className="flex-1">
+      <main className={isDemoPage ? 'flex-1 min-h-0 flex flex-col' : 'flex-1'}>
         <Outlet />
       </main>
 
-      <footer className="mt-auto">
-        <div className="max-w-3xl lg:max-w-5xl mx-auto px-6">
-          <div className="border-t border-border py-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-mono text-xs text-text-tertiary">
-              &copy; {new Date().getFullYear()} {SITE_NAME}
-            </p>
-            <div className="flex items-center gap-1 -ml-2 sm:ml-0 sm:-mr-2">
-              {socials.map(({ href, label, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="p-2 rounded-full text-text-tertiary hover:text-text hover:bg-surface-hover transition-colors duration-200"
-                >
-                  <Icon className="w-[18px] h-[18px]" />
-                </a>
-              ))}
+      {!isDemoPage && (
+        <footer className="mt-auto">
+          <div className="max-w-3xl lg:max-w-5xl mx-auto px-6">
+            <div className="border-t border-border py-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-mono text-xs text-text-tertiary">
+                &copy; {new Date().getFullYear()} {SITE_NAME}
+              </p>
+              <div className="flex items-center gap-1 -ml-2 sm:ml-0 sm:-mr-2">
+                {socials.map(({ href, label, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="p-2 rounded-full text-text-tertiary hover:text-text hover:bg-surface-hover transition-colors duration-200"
+                  >
+                    <Icon className="w-[18px] h-[18px]" />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }

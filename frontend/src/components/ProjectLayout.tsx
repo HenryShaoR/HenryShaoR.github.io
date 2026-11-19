@@ -47,15 +47,25 @@ export function ProjectLayout({ project }: { project: Project }) {
               </a>
             )}
             {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-sm font-medium shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors duration-200"
-              >
-                View Project
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+              project.demoUrl.startsWith('/') && project.demoUrl !== '/' ? (
+                <Link
+                  to={project.demoUrl}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-sm font-medium shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors duration-200"
+                >
+                  View Project
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-sm font-medium shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors duration-200"
+                >
+                  View Project
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              )
             )}
           </div>
         )}

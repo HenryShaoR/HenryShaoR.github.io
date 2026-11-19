@@ -7,6 +7,7 @@ import { Hobbies } from './pages/Hobbies';
 import { NotFound } from './pages/NotFound';
 import { projects } from './data/projects';
 import { ProjectLayout } from './components/ProjectLayout';
+import { CitadelsDemo } from './pages/demos/CitadelsDemo';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <Route path="/" element={<MainLayout />}>
         <Route index element={<Home />} />
         <Route path="projects" element={<Projects />} />
+        <Route path="projects/citadel-game/demo" element={<CitadelsDemo />} />
         {projects.map((project) => (
           <Route
             key={project.slug}
