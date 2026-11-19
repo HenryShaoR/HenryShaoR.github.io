@@ -185,6 +185,7 @@ jobs:
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" '
             set -euo pipefail
             docker image inspect citadels-runner:latest >/dev/null
+            docker exec personal-website-backend-1 docker version >/dev/null
             for i in $(seq 1 15); do
               if curl -sf --max-time 2 http://127.0.0.1:8105/api/health | grep -q "\"status\":\"OK\""; then
                 echo "Local backend healthy."
