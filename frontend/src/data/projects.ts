@@ -20,6 +20,7 @@ export const projects: Project[] = [
     endDate: '2026.11',
     isSchool: true,
     tags: [
+      'SOFT3888',
       'FastAPI',
       'React 19',
       'TypeScript',
@@ -74,6 +75,7 @@ Try exploring the two seeded worlds (**The Shattered Isles of Aethelgard** and *
     endDate: '2026.11',
     isSchool: true,
     tags: [
+      'ELEC5619',
       'Java 21',
       'Spring Boot 4',
       'GraphQL',
@@ -128,6 +130,7 @@ Browse the 6 seeded catalog editions (\`Designing Data-Intensive Applications\`,
     endDate: '2026.11',
     isSchool: true,
     tags: [
+      'ELEC3609',
       'Django',
       'Django Channels',
       'Celery',
@@ -244,6 +247,7 @@ As Co-Founder and Full-Stack Lead, I architected the real-time AI audio pipeline
     endDate: '2025.05',
     isSchool: true,
     tags: [
+      'ENGG2112',
       'PyTorch',
       'Ultralytics YOLOv8',
       'Computer Vision',
@@ -336,6 +340,7 @@ Read the seeded articles (\`Designing Resilient Real-Time Systems\` and \`Welcom
     endDate: '2025.10',
     isSchool: true,
     tags: [
+      'INFO1113',
       'Java',
       'OOP',
       'Design Patterns',
@@ -376,6 +381,7 @@ Play an interactive match against 3–6 heuristic AI opponents directly in the b
     endDate: '2026.06',
     isSchool: true,
     tags: [
+      'COMP2017',
       'C',
       'POSIX Threads',
       'IPC / Named Pipes',
