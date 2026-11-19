@@ -8,6 +8,7 @@ import { NotFound } from './pages/NotFound';
 import { projects } from './data/projects';
 import { ProjectLayout } from './components/ProjectLayout';
 import { CitadelsDemo } from './pages/demos/CitadelsDemo';
+import { FungiDemo } from './pages/demos/FungiDemo';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
         <Route index element={<Home />} />
         <Route path="projects" element={<Projects />} />
         <Route path="projects/citadel-game/demo" element={<CitadelsDemo />} />
+        <Route path="projects/mushroom-detection/demo" element={<FungiDemo />} />
         {projects.map((project) => (
           <Route
             key={project.slug}

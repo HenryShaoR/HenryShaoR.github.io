@@ -268,9 +268,15 @@ As Lead ML Engineer, I architected the three-stage detection, classification, an
 ### Technical Implementation
 - **Deep Learning Frameworks**: Built using **Python 3**, **PyTorch 2.9** with CUDA 13 GPU acceleration, and **Ultralytics YOLOv8**.
 - **Data Engineering**: Automated image cleaning, YOLO format bounding box conversion, and feature normalization using **OpenCV (\`opencv-python\`)**, **Pandas**, and **NumPy**.
-- **Model Deployment**: Model serialization using Joblib and Cloudpickle, with pretrained weights published via GitHub Releases.`,
+- **Model Deployment**: Model serialization using Joblib and Cloudpickle, with pretrained weights published via GitHub Releases.
+
+---
+
+### Live Demo
+Try the interactive hybrid AI demo directly in your browser using **ONNX Runtime Web** (Lite YOLOv8 detection + 169-species classification on uploaded photos or live camera), or capture a frame for full-resolution **Server XL** inference and 13-feature **Logistic Regression** edibility scoring.`,
     role: 'Lead ML Engineer',
     githubUrl: 'https://github.com/HenryShaoR/MushroomClassification',
+    demoUrl: '/projects/mushroom-detection/demo',
   },
   {
     slug: 'oatext',
