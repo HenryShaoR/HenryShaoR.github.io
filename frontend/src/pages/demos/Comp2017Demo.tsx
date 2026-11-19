@@ -935,10 +935,15 @@ export function Comp2017Demo() {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-border bg-bg/50 px-4 text-center text-xs text-text-tertiary">
-                    No <code>.mp4</code> animations rendered yet. Run{' '}
-                    <code className="mx-1">generate &lt;cid&gt; demo 0 3 15</code> in a client tab,
-                    then click Refresh.
+                  <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-border bg-bg/50 px-6 text-center text-xs text-text-tertiary">
+                    <p className="leading-relaxed">
+                      No <code className="font-mono text-text-secondary">.mp4</code> animations
+                      rendered yet. Run{' '}
+                      <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-text-secondary whitespace-nowrap">
+                        generate &lt;cid&gt; demo 0 3 15
+                      </code>{' '}
+                      in a client tab, then click Refresh.
+                    </p>
                   </div>
                 )}
 
