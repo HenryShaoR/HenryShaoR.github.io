@@ -303,6 +303,8 @@ def _close_tab_handle_sync(tab: TabHandle) -> None:
         except subprocess.TimeoutExpired:
             with contextlib.suppress(OSError):
                 tab.proc.kill()
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                tab.proc.wait(timeout=1.5)
 
 
 async def _close_all_tabs(session: Comp2017Session) -> None:
@@ -441,6 +443,8 @@ async def _spawn_pty_tab(
                     except subprocess.TimeoutExpired:
                         with contextlib.suppress(OSError):
                             handle.proc.kill()
+                        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                            await asyncio.to_thread(handle.proc.wait, 2.0)
                         exit_code = -1
                 with contextlib.suppress(Exception):
                     await _send_json(

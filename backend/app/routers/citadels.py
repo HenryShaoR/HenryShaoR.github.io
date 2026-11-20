@@ -41,6 +41,20 @@ def remove_container_sync(container_name: str) -> None:
     )
 
 
+def reap_process_sync(proc: subprocess.Popen[bytes]) -> None:
+    """Terminate and wait on a child process so it cannot remain a zombie."""
+    if proc.poll() is None:
+        with contextlib.suppress(OSError):
+            proc.terminate()
+        try:
+            proc.wait(timeout=2.0)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(OSError):
+                proc.kill()
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                proc.wait(timeout=2.0)
+
+
 def list_saves_sync(container_name: str) -> list[str]:
     """Return sorted valid .json save filenames inside /game in the session container."""
     res = subprocess.run(
@@ -335,10 +349,9 @@ async def citadels_terminal_ws(ws: WebSocket) -> None:
                     loop.remove_reader(master_fd)
             with contextlib.suppress(OSError):
                 os.close(master_fd)
-        if proc is not None and proc.poll() is None:
-            with contextlib.suppress(OSError):
-                proc.terminate()
         await asyncio.to_thread(remove_container_sync, container_name)
+        if proc is not None:
+            await asyncio.to_thread(reap_process_sync, proc)
         active_sessions.discard(container_name)
         with contextlib.suppress(Exception):
             await ws.close()
