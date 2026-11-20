@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { Terminal } from '@xterm/xterm';
+import { useNavigate } from 'react-router-dom';
 import {
   Download,
   Film,
@@ -221,6 +222,7 @@ function formatBytes(bytes: number): string {
 
 export function Comp2017Demo() {
   useDocumentTitle('PointerPro Animate Service Live Demo');
+  const navigate = useNavigate();
 
   const wsRef = useRef<WebSocket | null>(null);
   const paneControllersRef = useRef<Map<string, PaneController>>(new Map());
@@ -652,6 +654,14 @@ export function Comp2017Demo() {
     </div>
   );
 
+  const handleCancelServerModal = () => {
+    if (tabs.length > 0) {
+      setServerModalOpen(false);
+    } else {
+      navigate('/projects/pointerpro-animate-service');
+    }
+  };
+
   return (
     <DemoPage
       backTo="/projects/pointerpro-animate-service"
@@ -735,8 +745,7 @@ export function Comp2017Demo() {
               automatically.
             </>
           }
-          dismissible={tabs.length > 0}
-          onClose={() => setServerModalOpen(false)}
+          onClose={handleCancelServerModal}
         >
           <div className="space-y-4">
             <label className="block space-y-1.5">
@@ -776,9 +785,7 @@ export function Comp2017Demo() {
             </label>
 
             <div className="flex items-center justify-end gap-2">
-              {tabs.length > 0 && (
-                <DemoButton onClick={() => setServerModalOpen(false)}>Cancel</DemoButton>
-              )}
+              <DemoButton onClick={handleCancelServerModal}>Cancel</DemoButton>
               <DemoButton
                 variant="primary"
                 disabled={!wsConnected || startingServer}
