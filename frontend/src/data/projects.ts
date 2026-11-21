@@ -237,7 +237,6 @@ As Co-Founder and Full-Stack Lead, I architected the real-time AI audio pipeline
 - **Internationalization (i18n)**: Native multilingual support across English, Hebrew, Russian, and Chinese (with automated Traditional/Simplified conversion via \`opencc-js\`).
 - **Resilient CI/CD Pipeline**: GitHub Actions workflow deploying frontend assets to **Cloudflare Pages** and backend to **AWS Elastic Beanstalk** using AWS OIDC. Features an automated two-tier rollback mechanism that instantly triggers Cloudflare API rollbacks and EB environment version rollbacks if health checks fail.`,
     role: 'Co-Founder & Full-Stack Lead',
-    githubUrl: 'https://github.com/darrylluo/Lima',
     demoUrl: 'https://limalabs.io/',
   },
   {
