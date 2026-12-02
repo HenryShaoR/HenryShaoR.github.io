@@ -1,0 +1,58 @@
+"""WebSocket helpers: serialised JSON sending and type-based message dispatch."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from fastapi import WebSocket
+
+Message = dict[str, Any]
+MessageHandler = Callable[[Message], Awaitable[None]]
+
+
+class WsChannel:
+    """Wraps a WebSocket so concurrent tasks can send JSON without interleaving frames."""
+
+    def __init__(self, websocket: WebSocket) -> None:
+        self.websocket = websocket
+        self._lock = asyncio.Lock()
+
+    async def send(self, payload: dict[str, object]) -> None:
+        async with self._lock:
+            await self.websocket.send_json(payload)
+
+
+class MessageRouter:
+    """Maps a message's ``type`` field to a handler (open for new message types).
+
+    Usage::
+
+        router = MessageRouter()
+        router.on("ping", handle_ping)
+        await router.dispatch(MessageRouter.parse(raw))
+    """
+
+    def __init__(self) -> None:
+        self._handlers: dict[str, MessageHandler] = {}
+
+    def on(self, msg_type: str, handler: MessageHandler) -> None:
+        self._handlers[msg_type] = handler
+
+    @staticmethod
+    def parse(raw: str) -> Any:
+        """Decode a JSON frame; malformed JSON becomes an empty (unhandled) message."""
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            return {}
+
+    async def dispatch(self, msg: Message) -> bool:
+        """Run the handler for ``msg['type']``; returns whether one was registered."""
+        handler = self._handlers.get(msg.get("type"))  # type: ignore[arg-type]
+        if handler is None:
+            return False
+        await handler(msg)
+        return True
