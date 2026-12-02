@@ -1,6 +1,7 @@
 import { FitAddon } from '@xterm/addon-fit';
 import { Terminal, type ITerminalOptions } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
+import { disposeAfterPendingTimers } from './deferDispose';
 
 export const TERMINAL_THEME = {
   background: '#09090b',
@@ -26,6 +27,15 @@ export function createTerminal(host: HTMLElement, options: ITerminalOptions = {}
   term.open(host);
   fit.fit();
   return { term, fit };
+}
+
+/**
+ * Dispose a terminal created by {@link createTerminal} without racing xterm's own deferred
+ * viewport sync (which otherwise throws "Cannot read properties of undefined (reading 'dimensions')").
+ * Detach every listener/observer feeding the terminal *before* calling this.
+ */
+export function disposeTerminal(term: Terminal): void {
+  disposeAfterPendingTimers(term);
 }
 
 /** ANSI helpers for status lines written to the terminal. */

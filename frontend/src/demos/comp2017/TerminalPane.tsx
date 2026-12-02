@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { Terminal } from '@xterm/xterm';
-import { createTerminal } from '../../lib/terminal';
+import { createTerminal, disposeTerminal } from '../../lib/terminal';
 
 /** Imperative handle a pane registers so output can be written while it is mounted. */
 export interface PaneController {
@@ -103,7 +103,7 @@ export function TerminalPane({
       observer.disconnect();
       dataSub.dispose();
       registerPane(tabId, null);
-      term.dispose();
+      disposeTerminal(term);
       termRef.current = null;
       fitAddonRef.current = null;
     };
