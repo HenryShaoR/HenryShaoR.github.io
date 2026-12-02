@@ -68,11 +68,9 @@ npm run lint && npm test && npm run build
 
 ### Tests
 
-- **Backend (`backend/tests`, pytest).** Covers the core building blocks, including a real PTY. Demo sessions run against fake sandbox, PTY and channel objects from `conftest.py`. HTTP and WebSocket contracts go through `TestClient`. Parity tests check constants that are duplicated in the frontend. Known bugs are pinned with strict `xfail` tests; see [`docs/known-issues.md`](docs/known-issues.md).
+- **Backend (`backend/tests`, pytest).** Covers the core building blocks, including a real PTY. Demo sessions run against fake sandbox, PTY and channel objects from `conftest.py`. HTTP and WebSocket contracts go through `TestClient`. Parity tests check constants that are duplicated in the frontend. Every bug fix ships with a regression test. A known but unfixed bug can be pinned with a strict `xfail` test: `xfail_strict = true` makes the suite fail once the bug is fixed, as a reminder to remove the marker.
 - **Frontend (`*.test.ts` next to the code, Vitest).** Covers pure logic: date, ARGB and save-file helpers, NMS/decoding, the COMP2017 session reducer and tab layout, and the API clients with a mocked `fetch`. `DemoSocket` is tested with a fake WebSocket and fake timers. Data-integrity checks include one that each demo in the registry matches its project's `demoUrl`.
 
 The fungi XL models are read from `backend/models/` (or `$FUNGI_MODELS_DIR`). The runner
 images (`citadels-runner`, `comp2017-runner`) are built from private repositories in CI;
 see `.github/workflows/deploy.yml`.
-
-Known issues awaiting a fix are tracked in [`docs/known-issues.md`](docs/known-issues.md).
