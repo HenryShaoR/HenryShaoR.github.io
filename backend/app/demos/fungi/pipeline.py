@@ -15,6 +15,7 @@ CLS_INPUT_SIZE = 224
 LETTERBOX_FILL = (114, 114, 114)
 CROP_MARGIN = 0.08
 MIN_BOX_SIDE_PX = 8.0
+DEFAULT_CONF_THRESHOLD = 0.85  # shared with frontend lib/fungi/constants.ts (parity-tested)
 NMS_IOU_THRESHOLD = 0.45
 MAX_DETECTIONS = 16
 TOP_K_SPECIES = 3
