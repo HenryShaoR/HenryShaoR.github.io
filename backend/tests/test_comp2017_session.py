@@ -66,12 +66,19 @@ def test_workspace_read_video_validates_name_and_size():
     assert session.workspace.read_video("../a.mp4") is None
 
 
-@pytest.mark.xfail(reason="B5: workspace writes interpolate the filename into `sh -c`")
 def test_workspace_write_uses_argv_not_shell():
+    """B5: the filename used to be interpolated into a `sh -c` string."""
     session, _, sandbox = make_session()
-    session.workspace.write_file("users.txt", b"a 1\n")
-    command = sandbox.calls[-1][1][0]
-    assert command[0] != "sh"
+    assert session.workspace.write_file('a"; rm -rf ~; ".bmp', b"x") is True
+    assert sandbox.calls[-1] == ("write_file", ('/workspace/a"; rm -rf ~; ".bmp', b"x"))
+    assert all(name != "exec" for name in sandbox.names())
+
+
+@pytest.mark.parametrize("name", ["../etc/passwd", "a/b.bmp", "", ".", ".."])
+def test_workspace_write_rejects_paths_outside_workspace(name):
+    session, _, sandbox = make_session()
+    assert session.workspace.write_file(name, b"x") is False
+    assert sandbox.calls == []
 
 
 # ── Server / client lifecycle ───────────────────────────────────────────
@@ -82,9 +89,8 @@ def test_start_server_first_time_starts_container_and_writes_users(fake_ptys):
     run(session.start_server(99, "bob 5\nbad\n"))
 
     assert session.container_started and session.pool_size == 16  # clamped
-    assert sandbox.names()[:3] == ["remove", "start_detached", "exec"]
-    write = sandbox.calls[2][1]
-    assert write[0] == ["sh", "-c", 'cat > "/workspace/users.txt"'] and write[1] == b"bob 5\n"
+    assert sandbox.names()[:3] == ["remove", "start_detached", "write_file"]
+    assert sandbox.calls[2][1] == ("/workspace/users.txt", b"bob 5\n")
     assert fake_ptys[0].argv == ["docker", "exec", "-it", session.container_name, "./animate_server", "16"]
     assert fake_ptys[0].kwargs["env"]["TERM"] == "xterm-256color"
     # B4: new session via start_new_session (async-signal-safe), never preexec_fn
@@ -203,7 +209,7 @@ def test_shutdown_removes_container_and_closes_tabs_silently(fake_ptys):
 def test_start_server_failure_is_reported(fake_ptys):
     async def main():
         session, channel, sandbox = make_session()
-        sandbox.exec_results["sh"] = subprocess.CompletedProcess([], 1, b"", b"")
+        sandbox.write_ok = False
         await session.handle_start_server({"poolSize": 4, "usersTxt": ""})
         return channel
 

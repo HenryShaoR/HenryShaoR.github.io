@@ -55,9 +55,10 @@ class Comp2017Workspace:
         self.sandbox.exec(["sh", "-c", _KILL_SANDBOX_PROCESSES_SCRIPT])
 
     def write_file(self, filename: str, content: bytes) -> bool:
-        # Note: filename is interpolated into a shell string; callers pass only sanitised names.
-        command = ["sh", "-c", f'cat > "{self._path(filename)}"']
-        return self.sandbox.exec(command, stdin=content).returncode == 0
+        """Write into the workspace; the path is passed as an argv element, never through a shell."""
+        if "/" in filename or filename in {"", ".", ".."}:
+            return False
+        return self.sandbox.write_file(self._path(filename), content)
 
     def list_media(self) -> WorkspaceListing:
         """Return ``{"mp4Files": [...], "bmpFiles": [...]}`` sorted by name."""
