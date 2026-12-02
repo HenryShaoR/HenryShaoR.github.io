@@ -55,15 +55,21 @@ Each demo is a class that owns its `APIRouter`, config dataclass and session reg
 ```bash
 # Backend (needs Docker and the runner images for the terminal demos)
 cd backend
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/uvicorn app.main:app --reload        # http://localhost:8000
+.venv/bin/python -m pytest                     # no Docker needed
 
 # Frontend (proxies /api and /ws to :8000)
 cd frontend
 npm ci
 npm run dev
-npm run lint && npm run build
+npm run lint && npm test && npm run build
 ```
+
+### Tests
+
+- **Backend (`backend/tests`, pytest).** Covers the core building blocks, including a real PTY. Demo sessions run against fake sandbox, PTY and channel objects from `conftest.py`. HTTP and WebSocket contracts go through `TestClient`. Parity tests check constants that are duplicated in the frontend. Known bugs are pinned with strict `xfail` tests; see [`docs/known-issues.md`](docs/known-issues.md).
+- **Frontend (`*.test.ts` next to the code, Vitest).** Covers pure logic: date, ARGB and save-file helpers, NMS/decoding, the COMP2017 session reducer and tab layout, and the API clients with a mocked `fetch`. `DemoSocket` is tested with a fake WebSocket and fake timers. Data-integrity checks include one that each demo in the registry matches its project's `demoUrl`.
 
 The fungi XL models are read from `backend/models/` (or `$FUNGI_MODELS_DIR`). The runner
 images (`citadels-runner`, `comp2017-runner`) are built from private repositories in CI;
