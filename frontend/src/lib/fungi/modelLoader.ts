@@ -12,10 +12,17 @@ export interface FungiLiteSessions {
 
 let cachedSessionsPromise: Promise<FungiLiteSessions> | null = null;
 
-function configureOrtEnv(): void {
+/** CDN folder holding the WASM binaries that match an onnxruntime-web `version` exactly. */
+export function ortWasmBaseUrl(version: string): string {
+  return `https://cdn.jsdelivr.net/npm/onnxruntime-web@${version}/dist/`;
+}
+
+export function configureOrtEnv(): void {
   // Single-threaded WASM works reliably without SharedArrayBuffer / COOP+COEP headers.
   ort.env.wasm.numThreads = 1;
-  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/';
+  // Pin the CDN to the bundled JS version: an unversioned URL serves the *latest* release,
+  // whose WASM can be incompatible with the glue code we ship.
+  ort.env.wasm.wasmPaths = ortWasmBaseUrl(ort.env.versions.web ?? ort.env.versions.common);
 }
 
 /** Create both sessions on WebGPU when available, falling back to WASM. */
