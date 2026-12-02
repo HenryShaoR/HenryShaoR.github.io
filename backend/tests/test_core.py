@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 import sys
 
 import pytest
@@ -7,7 +8,7 @@ from app.core.pty_process import PtyProcess
 from app.core.registry import SessionRegistry
 from app.core.sandbox import ContainerLimits, DockerSandbox
 from app.core.validation import SafeFilename
-from app.core.ws import MessageRouter, WsChannel
+from app.core.ws import MessageRouter, WsChannel, coerce_int
 
 # ── SafeFilename ────────────────────────────────────────────────────────
 
@@ -62,12 +63,26 @@ def test_container_limits_args():
     assert "--memory-swap=256m" in ContainerLimits("256m", "1", 1, memory_swap="256m").to_args()
 
 
-def test_sandbox_argv_builders():
-    sb = DockerSandbox("box", "img:latest", ContainerLimits("64m", "0.1", 8))
-    assert sb.interactive_run_argv() == [
-        "docker", "run", "--rm", "-it", "--name", "box",
+def test_sandbox_create_interactive_command(monkeypatch):
+    calls = []
+
+    def fake_run(argv, **kwargs):
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 1 if "bad" in argv else 0, "", "no such image")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    DockerSandbox("box", "img:latest", ContainerLimits("64m", "0.1", 8)).create_interactive()
+    assert calls[0] == [
+        "docker", "create", "--rm", "-it", "--name", "box",
         "--network=none", "--memory=64m", "--cpus=0.1", "--pids-limit=8", "img:latest",
     ]
+    with pytest.raises(RuntimeError, match="no such image"):
+        DockerSandbox("box", "bad", ContainerLimits("64m", "0.1", 8)).create_interactive()
+
+
+def test_sandbox_argv_builders():
+    sb = DockerSandbox("box", "img:latest", ContainerLimits("64m", "0.1", 8))
+    assert sb.interactive_start_argv() == ["docker", "start", "-ai", "box"]
     assert sb.interactive_exec_argv(["./x", "1"]) == ["docker", "exec", "-it", "box", "./x", "1"]
 
 
@@ -89,10 +104,21 @@ def test_router_parse_and_dispatch():
     assert seen == [{"type": "ping", "n": 1}]
 
 
-@pytest.mark.xfail(reason="B11: non-object JSON frames crash the session", raises=AttributeError)
-def test_router_ignores_non_object_json():
+@pytest.mark.parametrize("raw", ["[1, 2]", "42", '"text"', "null", "true"])
+def test_router_ignores_non_object_json(raw):
+    """B11: valid JSON that is not an object must not crash the session."""
     router = MessageRouter()
-    assert asyncio.run(router.dispatch(MessageRouter.parse("[1, 2]"))) is False
+    assert MessageRouter.parse(raw) == {}
+    assert asyncio.run(router.dispatch(MessageRouter.parse(raw))) is False
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(8, 8), (3.9, 3), ("12", 12), (" 7 ", 7), (-2, -2), ("abc", 4), (None, 4), ([1], 4), ({}, 4),
+     (True, 4), (float("inf"), 4), (float("nan"), 4), ("1e3", 4)],
+)
+def test_coerce_int(value, expected):
+    assert coerce_int(value, 4) == expected
 
 
 def test_ws_channel_serialises_concurrent_sends():

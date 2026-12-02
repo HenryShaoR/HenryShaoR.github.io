@@ -11,7 +11,7 @@ import pty
 import struct
 import subprocess
 import termios
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 MIN_ROWS, MAX_ROWS = 10, 120
 MIN_COLS, MAX_COLS = 40, 300
@@ -49,7 +49,6 @@ class PtyProcess:
         cols: int,
         env: Mapping[str, str] | None = None,
         start_new_session: bool = False,
-        preexec_fn: Callable[[], object] | None = None,
     ) -> PtyProcess:
         """Open a PTY sized ``rows`` x ``cols`` and start ``argv`` attached to it."""
         master_fd, slave_fd = pty.openpty()
@@ -63,7 +62,6 @@ class PtyProcess:
                 stderr=slave_fd,
                 close_fds=True,
                 start_new_session=start_new_session,
-                preexec_fn=preexec_fn,
                 env=dict(env) if env is not None else None,
             )
         except Exception:

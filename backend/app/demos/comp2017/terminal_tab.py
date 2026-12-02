@@ -51,11 +51,15 @@ class TerminalTab:
     pty: PtyProcess
     reader_task: asyncio.Task[None] | None = None
     alive: bool = True
-    suppress_exit_notice: bool = False
+    silenced: bool = False
 
     @property
     def accepts_input(self) -> bool:
         return self.kind == "client" and self.alive and self.pty.is_open
+
+    def silence(self) -> None:
+        """Stop forwarding output and the exit notice (the tab is about to be discarded)."""
+        self.silenced = True
 
     def capture_output(self) -> None:
         """Start buffering PTY output (before any announcement is sent to the client)."""
@@ -71,14 +75,15 @@ class TerminalTab:
                 chunk = await self.pty.output.get()
                 if chunk is None:
                     break
-                await on_output(chunk.decode("utf-8", errors="replace"))
+                if not self.silenced:
+                    await on_output(chunk.decode("utf-8", errors="replace"))
         except asyncio.CancelledError:
             pass
         finally:
             self.alive = False
             self.pty.stop_reading()
             self.pty.close_fd()
-            if not self.suppress_exit_notice:
+            if not self.silenced:
                 exit_code = await self._wait_for_exit_code()
                 with contextlib.suppress(Exception):
                     await on_exit(exit_code)
@@ -105,10 +110,10 @@ class TerminalTab:
     async def close(self, *, silent: bool) -> None:
         """Stop the reader and terminate the process.
 
-        ``silent`` suppresses the exit notice and waits for the reader to finish.
+        ``silent`` drops remaining output and the exit notice, and waits for the reader to finish.
         """
         if silent:
-            self.suppress_exit_notice = True
+            self.silence()
         task = self.reader_task
         if task and not task.done():
             task.cancel()

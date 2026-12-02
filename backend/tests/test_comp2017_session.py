@@ -66,12 +66,19 @@ def test_workspace_read_video_validates_name_and_size():
     assert session.workspace.read_video("../a.mp4") is None
 
 
-@pytest.mark.xfail(reason="B5: workspace writes interpolate the filename into `sh -c`")
 def test_workspace_write_uses_argv_not_shell():
+    """B5: the filename used to be interpolated into a `sh -c` string."""
     session, _, sandbox = make_session()
-    session.workspace.write_file("users.txt", b"a 1\n")
-    command = sandbox.calls[-1][1][0]
-    assert command[0] != "sh"
+    assert session.workspace.write_file('a"; rm -rf ~; ".bmp', b"x") is True
+    assert sandbox.calls[-1] == ("write_file", ('/workspace/a"; rm -rf ~; ".bmp', b"x"))
+    assert all(name != "exec" for name in sandbox.names())
+
+
+@pytest.mark.parametrize("name", ["../etc/passwd", "a/b.bmp", "", ".", ".."])
+def test_workspace_write_rejects_paths_outside_workspace(name):
+    session, _, sandbox = make_session()
+    assert session.workspace.write_file(name, b"x") is False
+    assert sandbox.calls == []
 
 
 # ── Server / client lifecycle ───────────────────────────────────────────
@@ -82,11 +89,13 @@ def test_start_server_first_time_starts_container_and_writes_users(fake_ptys):
     run(session.start_server(99, "bob 5\nbad\n"))
 
     assert session.container_started and session.pool_size == 16  # clamped
-    assert sandbox.names()[:3] == ["remove", "start_detached", "exec"]
-    write = sandbox.calls[2][1]
-    assert write[0] == ["sh", "-c", 'cat > "/workspace/users.txt"'] and write[1] == b"bob 5\n"
+    assert sandbox.names()[:3] == ["remove", "start_detached", "write_file"]
+    assert sandbox.calls[2][1] == ("/workspace/users.txt", b"bob 5\n")
     assert fake_ptys[0].argv == ["docker", "exec", "-it", session.container_name, "./animate_server", "16"]
     assert fake_ptys[0].kwargs["env"]["TERM"] == "xterm-256color"
+    # B4: new session via start_new_session (async-signal-safe), never preexec_fn
+    assert fake_ptys[0].kwargs["start_new_session"] is True
+    assert "preexec_fn" not in fake_ptys[0].kwargs
     assert channel.sent == [
         {"type": "tab_opened", "tabId": "server", "kind": "server", "title": "Server"},
         {"type": "output", "tabId": "server", "data": f"{PROMPT}./animate_server 16\r\n"},
@@ -200,7 +209,7 @@ def test_shutdown_removes_container_and_closes_tabs_silently(fake_ptys):
 def test_start_server_failure_is_reported(fake_ptys):
     async def main():
         session, channel, sandbox = make_session()
-        sandbox.exec_results["sh"] = subprocess.CompletedProcess([], 1, b"", b"")
+        sandbox.write_ok = False
         await session.handle_start_server({"poolSize": 4, "usersTxt": ""})
         return channel
 
@@ -213,17 +222,27 @@ def test_start_server_failure_is_reported(fake_ptys):
 # ── Known bugs (strict xfail: they start failing once fixed) ────────────
 
 
-@pytest.mark.xfail(reason="B2: non-numeric poolSize/cols/rows raise and kill the session", raises=ValueError)
-def test_bad_numbers_do_not_raise(fake_ptys):
+def test_bad_numbers_fall_back_instead_of_raising(fake_ptys):
+    """B2: non-numeric poolSize/cols/rows used to raise and kill the session."""
+
     async def main():
         session, _, _ = make_session()
         await session.handle_resize({"cols": "wide", "rows": 10})
+        size_after_bad = (session.rows, session.cols)
+        await session.handle_resize({"cols": "132", "rows": None})
+        await session.handle_start_server({"poolSize": "lots", "usersTxt": ""})
+        return session, size_after_bad
 
-    run(main())
+    session, size_after_bad = run(main())
+    assert size_after_bad == (10, 100)  # bad cols keeps the previous value
+    assert (session.rows, session.cols) == (10, 132)
+    assert session.pool_size == 4  # default pool size
+    assert fake_ptys[0].argv[-1] == "4"
 
 
-@pytest.mark.xfail(reason="B3: writing to a just-closed PTY raises OSError", raises=OSError)
 def test_input_to_closed_pty_does_not_raise(fake_ptys):
+    """B3: a write racing with process exit used to raise OSError and kill the session."""
+
     async def main():
         session, _, _ = make_session()
         await start_with_client(session, fake_ptys)
@@ -237,8 +256,9 @@ def test_input_to_closed_pty_does_not_raise(fake_ptys):
     run(main())
 
 
-@pytest.mark.xfail(reason="B12: restart leaks the old server's exit notice into the new server tab")
 def test_restart_does_not_leak_old_exit_notices(fake_ptys):
+    """B12: the old server's exit notice used to appear at the top of the new Server tab."""
+
     async def main():
         session, channel, sandbox = make_session()
         await start_with_client(session, fake_ptys)
@@ -250,6 +270,7 @@ def test_restart_does_not_leak_old_exit_notices(fake_ptys):
 
         def kill():
             for pty in old_ptys:
+                loop.call_soon_threadsafe(pty.emit, "Killed\r\n")
                 loop.call_soon_threadsafe(pty.eof, 137)
 
         session.workspace.kill_sandbox_processes = kill  # type: ignore[method-assign]
@@ -259,4 +280,7 @@ def test_restart_does_not_leak_old_exit_notices(fake_ptys):
         return channel.sent[before:]
 
     after_restart = run(main())
-    assert not [m for m in after_restart if m["type"] == "tab_exited"]
+    assert after_restart == [
+        {"type": "tab_opened", "tabId": "server", "kind": "server", "title": "Server"},
+        {"type": "output", "tabId": "server", "data": f"{PROMPT}./animate_server 2\r\n"},
+    ]
