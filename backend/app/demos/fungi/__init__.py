@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
+import threading
 import time
 from typing import Any
 
@@ -48,6 +50,7 @@ class FungiDemo:
     def __init__(self, models: ModelRepository | None = None) -> None:
         self.models = models or ModelRepository()
         self._analyzer: FungiAnalyzer | None = None
+        self._analyzer_lock = threading.Lock()
         self.router = self._build_router()
 
     def _get_analyzer(self) -> FungiAnalyzer:
@@ -55,9 +58,32 @@ class FungiDemo:
             bundle = self.models.get()
         except FileNotFoundError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
-        if self._analyzer is None:
-            self._analyzer = FungiAnalyzer(bundle)
-        return self._analyzer
+        with self._analyzer_lock:
+            if self._analyzer is None:
+                self._analyzer = FungiAnalyzer(bundle)
+            return self._analyzer
+
+    def _analyze(self, raw_bytes: bytes, conf_threshold: float, features: str | None) -> dict[str, Any]:
+        """Decode, (lazily) load models and run inference. CPU-bound: call via a worker thread."""
+        pil_img = _decode_image(raw_bytes)
+        parsed_features = _parse_features(features)
+
+        analyzer = self._get_analyzer()
+        threshold = float(min(max(conf_threshold, MIN_CONF_THRESHOLD), MAX_CONF_THRESHOLD))
+        started = time.perf_counter()
+
+        src_w, src_h = pil_img.size
+        detections = analyzer.detect_and_classify(pil_img, threshold)
+        lrm_result = analyzer.lrm.predict(parsed_features) if parsed_features else None
+
+        return {
+            "model": "xl",
+            "inferenceMs": round((time.perf_counter() - started) * 1000),
+            "imageWidth": src_w,
+            "imageHeight": src_h,
+            "detections": detections,
+            "lrm": lrm_result,
+        }
 
     def _build_router(self) -> APIRouter:
         router = APIRouter(prefix="/api/fungi", tags=["fungi"])
@@ -79,24 +105,9 @@ class FungiDemo:
             features: str | None = Form(None),
         ) -> dict[str, Any]:
             # Read at most one byte past the limit: enough to detect oversize without buffering it all.
-            pil_img = _decode_image(await image.read(MAX_IMAGE_BYTES + 1))
-            parsed_features = _parse_features(features)
-
-            analyzer = self._get_analyzer()
-            threshold = float(min(max(conf_threshold, MIN_CONF_THRESHOLD), MAX_CONF_THRESHOLD))
-            started = time.perf_counter()
-
-            src_w, src_h = pil_img.size
-            detections = analyzer.detect_and_classify(pil_img, threshold)
-            lrm_result = analyzer.lrm.predict(parsed_features) if parsed_features else None
-
-            return {
-                "model": "xl",
-                "inferenceMs": round((time.perf_counter() - started) * 1000),
-                "imageWidth": src_w,
-                "imageHeight": src_h,
-                "detections": detections,
-                "lrm": lrm_result,
-            }
+            raw_bytes = await image.read(MAX_IMAGE_BYTES + 1)
+            # Inference (and the first-request model load) is CPU-bound; keep it off the event loop
+            # so terminal demo sessions stay responsive.
+            return await asyncio.to_thread(self._analyze, raw_bytes, conf_threshold, features)
 
         return router

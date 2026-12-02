@@ -126,6 +126,49 @@ def test_fungi_analyze_without_models_is_503(no_models):
     assert r.status_code == 503 and "Missing fungi model files" in r.json()["detail"]
 
 
+def test_fungi_analyze_does_not_block_the_event_loop(monkeypatch):
+    """B1: inference used to run on the event loop and freeze every terminal session."""
+    import asyncio
+    import time
+
+    import httpx
+
+    class SlowAnalyzer:
+        lrm = SimpleNamespace(predict=lambda features: None)
+
+        def detect_and_classify(self, img, threshold):
+            time.sleep(0.6)  # CPU-bound inference stand-in
+            return []
+
+    demo = FungiDemo()
+    monkeypatch.setattr(demo, "_get_analyzer", lambda: SlowAnalyzer())
+    app = FastAPI()
+    app.include_router(demo.router)
+
+    async def main():
+        gaps = []
+        done = asyncio.Event()
+
+        async def ticker():
+            last = time.perf_counter()
+            while not done.is_set():
+                await asyncio.sleep(0.02)
+                now = time.perf_counter()
+                gaps.append(now - last)
+                last = now
+
+        tick = asyncio.create_task(ticker())
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as client:
+            r = await client.post("/api/fungi/analyze", files={"image": ("a.jpg", _jpeg(), "image/jpeg")})
+        done.set()
+        await tick
+        return r, max(gaps)
+
+    r, worst_gap = asyncio.run(main())
+    assert r.status_code == 200 and r.json()["detections"] == []
+    assert worst_gap < 0.3, f"event loop stalled for {worst_gap:.2f}s"
+
+
 @pytest.mark.skipif(not (MODELS_DIR / "det-xl.onnx").is_file(), reason="XL models not present")
 def test_fungi_analyze_with_real_models(monkeypatch):
     monkeypatch.setenv("FUNGI_MODELS_DIR", str(MODELS_DIR))
