@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 import sys
 
 import pytest
@@ -62,12 +63,26 @@ def test_container_limits_args():
     assert "--memory-swap=256m" in ContainerLimits("256m", "1", 1, memory_swap="256m").to_args()
 
 
-def test_sandbox_argv_builders():
-    sb = DockerSandbox("box", "img:latest", ContainerLimits("64m", "0.1", 8))
-    assert sb.interactive_run_argv() == [
-        "docker", "run", "--rm", "-it", "--name", "box",
+def test_sandbox_create_interactive_command(monkeypatch):
+    calls = []
+
+    def fake_run(argv, **kwargs):
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 1 if "bad" in argv else 0, "", "no such image")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    DockerSandbox("box", "img:latest", ContainerLimits("64m", "0.1", 8)).create_interactive()
+    assert calls[0] == [
+        "docker", "create", "--rm", "-it", "--name", "box",
         "--network=none", "--memory=64m", "--cpus=0.1", "--pids-limit=8", "img:latest",
     ]
+    with pytest.raises(RuntimeError, match="no such image"):
+        DockerSandbox("box", "bad", ContainerLimits("64m", "0.1", 8)).create_interactive()
+
+
+def test_sandbox_argv_builders():
+    sb = DockerSandbox("box", "img:latest", ContainerLimits("64m", "0.1", 8))
+    assert sb.interactive_start_argv() == ["docker", "start", "-ai", "box"]
     assert sb.interactive_exec_argv(["./x", "1"]) == ["docker", "exec", "-it", "box", "./x", "1"]
 
 

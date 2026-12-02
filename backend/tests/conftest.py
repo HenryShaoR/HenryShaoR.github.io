@@ -39,6 +39,7 @@ class FakeSandbox:
         self.files: dict[str, bytes] = {}
         self.exec_results: dict[str, subprocess.CompletedProcess[bytes]] = {}
         self.write_ok = True
+        self.create_error: str | None = None
 
     def exec(self, command: Sequence[str], *, stdin: bytes | None = None, capture: bool = False):
         self.calls.append(("exec", (list(command), stdin, capture)))
@@ -65,8 +66,13 @@ class FakeSandbox:
     def interactive_exec_argv(self, command: Sequence[str]) -> list[str]:
         return ["docker", "exec", "-it", self.name, *command]
 
-    def interactive_run_argv(self) -> list[str]:
-        return ["docker", "run", "--rm", "-it", "--name", self.name, "image"]
+    def create_interactive(self) -> None:
+        self.calls.append(("create_interactive", ()))
+        if self.create_error:
+            raise RuntimeError(self.create_error)
+
+    def interactive_start_argv(self) -> list[str]:
+        return ["docker", "start", "-ai", self.name]
 
     def names(self) -> list[str]:
         return [name for name, _ in self.calls]

@@ -145,7 +145,8 @@ def test_run_forwards_io_and_cleans_up(fake_ptys):
         task = asyncio.create_task(session.run())
         await drain()
         pty = fake_ptys[0]
-        assert pty.argv[:4] == ["docker", "run", "--rm", "-it"]
+        assert pty.argv == ["docker", "start", "-ai", session.container_name]
+        assert sandbox.names() == ["create_interactive"]  # created before attaching
         assert pty.kwargs == {"rows": 24, "cols": 80, "start_new_session": True}
         assert pty.reading
 
@@ -183,8 +184,24 @@ def test_run_stops_on_disconnect(fake_ptys):
 
     channel, sandbox = run(main())
     assert channel.sent == [{"type": "status", "status": "running", "container": channel.sent[0]["container"]}]
-    assert sandbox.names() == ["remove"]
+    # B13: the container always exists before cleanup removes it, so nothing can be orphaned.
+    assert sandbox.names() == ["create_interactive", "remove"]
     assert fake_ptys[0].proc.returncode == -15  # terminated during cleanup
+
+
+def test_run_reports_sandbox_creation_failure(fake_ptys):
+    async def main():
+        session, channel, sandbox = make_session(FakeWebSocket(hold_open=True))
+        sandbox.create_error = "Unable to find image"
+        await asyncio.wait_for(session.run(), 5)
+        return session, channel
+
+    session, channel = run(main())
+    assert fake_ptys == []  # never attached
+    assert channel.sent == [
+        {"type": "output", "data": "\r\n[Could not start the sandbox: Unable to find image]\r\n"},
+        {"type": "status", "status": "exited", "container": session.container_name},
+    ]
 
 
 def test_run_closes_idle_sessions(fake_ptys):

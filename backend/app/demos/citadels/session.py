@@ -65,8 +65,18 @@ class CitadelsSession:
         recv_task: asyncio.Task[str] | None = None
         forward_task: asyncio.Task[None] | None = None
         try:
+            # Create first, then attach: the container then exists before any cleanup can run,
+            # so a client that disconnects during startup cannot leave an orphaned container.
+            try:
+                await asyncio.to_thread(self._sandbox.create_interactive)
+            except RuntimeError as exc:
+                with contextlib.suppress(Exception):
+                    await self._channel.send({"type": "output", "data": f"\r\n[Could not start the sandbox: {exc}]\r\n"})
+                    await self._send_status("exited")
+                return
+
             self._pty = PtyProcess.spawn(
-                self._sandbox.interactive_run_argv(),
+                self._sandbox.interactive_start_argv(),
                 rows=self._config.initial_rows,
                 cols=self._config.initial_cols,
                 start_new_session=True,
