@@ -95,6 +95,32 @@ def test_fungi_analyze_oversized_upload(no_models, monkeypatch):
     assert r.status_code == 413
 
 
+@pytest.fixture
+def read_sizes(monkeypatch):
+    """Record the size argument of every UploadFile.read call."""
+    from starlette.datastructures import UploadFile
+
+    sizes = []
+    original = UploadFile.read
+
+    async def spy(self, size=-1):
+        sizes.append(size)
+        return await original(self, size)
+
+    monkeypatch.setattr(UploadFile, "read", spy)
+    return sizes
+
+
+def test_uploads_are_read_with_a_bound(no_models, monkeypatch, read_sizes, comp2017_client):
+    """B7: uploads used to be read fully into memory before the size check."""
+    monkeypatch.setattr("app.demos.fungi.MAX_IMAGE_BYTES", 100)
+    r = _client_for(FungiDemo()).post("/api/fungi/analyze", files={"image": ("a.jpg", b"x" * 10_000)})
+    assert r.status_code == 413
+    client, _ = comp2017_client
+    assert client.post("/api/comp2017/abc123/sprites", files={"file": ("a.png", b"x" * 60_000)}).status_code == 413
+    assert read_sizes == [101, 50_001]
+
+
 def test_fungi_analyze_without_models_is_503(no_models):
     r = _client_for(FungiDemo()).post("/api/fungi/analyze", files={"image": ("a.jpg", _jpeg(), "image/jpeg")})
     assert r.status_code == 503 and "Missing fungi model files" in r.json()["detail"]

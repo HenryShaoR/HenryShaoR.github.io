@@ -78,7 +78,8 @@ class FungiDemo:
             conf_threshold: float = Form(0.85),
             features: str | None = Form(None),
         ) -> dict[str, Any]:
-            pil_img = _decode_image(await image.read())
+            # Read at most one byte past the limit: enough to detect oversize without buffering it all.
+            pil_img = _decode_image(await image.read(MAX_IMAGE_BYTES + 1))
             parsed_features = _parse_features(features)
 
             analyzer = self._get_analyzer()

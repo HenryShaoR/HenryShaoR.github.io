@@ -73,7 +73,8 @@ class Comp2017Demo:
         async def upload_session_sprite(session_id: str, file: UploadFile = File(...)) -> dict[str, object]:
             session = self._active_session(session_id)
 
-            raw_bytes = await file.read()
+            # Read at most one byte past the limit: enough to detect oversize without buffering it all.
+            raw_bytes = await file.read(config.max_upload_image_bytes + 1)
             if not raw_bytes:
                 raise HTTPException(status_code=400, detail="Empty file upload.")
             if len(raw_bytes) > config.max_upload_image_bytes:
