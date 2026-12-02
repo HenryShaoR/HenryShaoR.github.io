@@ -87,6 +87,9 @@ def test_start_server_first_time_starts_container_and_writes_users(fake_ptys):
     assert write[0] == ["sh", "-c", 'cat > "/workspace/users.txt"'] and write[1] == b"bob 5\n"
     assert fake_ptys[0].argv == ["docker", "exec", "-it", session.container_name, "./animate_server", "16"]
     assert fake_ptys[0].kwargs["env"]["TERM"] == "xterm-256color"
+    # B4: new session via start_new_session (async-signal-safe), never preexec_fn
+    assert fake_ptys[0].kwargs["start_new_session"] is True
+    assert "preexec_fn" not in fake_ptys[0].kwargs
     assert channel.sent == [
         {"type": "tab_opened", "tabId": "server", "kind": "server", "title": "Server"},
         {"type": "output", "tabId": "server", "data": f"{PROMPT}./animate_server 16\r\n"},

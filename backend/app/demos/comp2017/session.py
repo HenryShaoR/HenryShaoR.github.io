@@ -125,7 +125,7 @@ class Comp2017Session:
             rows=self.rows,
             cols=self.cols,
             env=env,
-            preexec_fn=os.setsid,
+            start_new_session=True,
         )
         tab = TerminalTab(tab_id=tab_id, kind=kind, title=title, pty=pty)
         self.tabs[tab_id] = tab
