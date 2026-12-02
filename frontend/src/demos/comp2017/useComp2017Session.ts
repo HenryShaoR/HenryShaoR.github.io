@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DemoSocket } from '../../lib/demoSocket';
 import {
   DEFAULT_POOL_SIZE,
@@ -7,6 +7,7 @@ import {
   type Comp2017ServerMessage,
 } from './protocol';
 import { initialSessionState, sessionReducer, type SessionAction } from './sessionReducer';
+import { TabOutputBuffer } from './TabOutputBuffer';
 import type { PaneController } from './TerminalPane';
 
 type Comp2017Socket = DemoSocket<Comp2017ServerMessage, Comp2017ClientMessage>;
@@ -38,24 +39,12 @@ function toAction(msg: Comp2017ServerMessage): SessionAction | null {
 export function useComp2017Session() {
   const [state, dispatch] = useReducer(sessionReducer, initialSessionState);
   const socketRef = useRef<Comp2017Socket | null>(null);
-  const paneControllersRef = useRef<Map<string, PaneController>>(new Map());
-  const tabHistoryRef = useRef<Map<string, string[]>>(new Map());
+  const [output] = useState(() => new TabOutputBuffer());
 
-  const appendOutput = useCallback((tabId: string, data: string) => {
-    const history = tabHistoryRef.current.get(tabId) ?? [];
-    history.push(data);
-    tabHistoryRef.current.set(tabId, history);
-    paneControllersRef.current.get(tabId)?.write(data);
-  }, []);
-
-  const registerPane = useCallback((tabId: string, controller: PaneController | null) => {
-    if (controller) {
-      paneControllersRef.current.set(tabId, controller);
-      tabHistoryRef.current.get(tabId)?.forEach((chunk) => controller.write(chunk));
-    } else {
-      paneControllersRef.current.delete(tabId);
-    }
-  }, []);
+  const registerPane = useCallback(
+    (tabId: string, controller: PaneController | null) => output.attach(tabId, controller),
+    [output],
+  );
 
   const send = useCallback((msg: Comp2017ClientMessage) => {
     socketRef.current?.send(msg);
@@ -75,7 +64,7 @@ export function useComp2017Session() {
     (poolSize: number, usersTxt: string): boolean => {
       if (!state.wsConnected) return false;
       dispatch({ type: 'startServer' });
-      tabHistoryRef.current.clear();
+      output.reset();
       send({
         type: 'start_server',
         poolSize: Math.max(1, Math.min(MAX_POOL_SIZE, Number(poolSize) || DEFAULT_POOL_SIZE)),
@@ -83,7 +72,7 @@ export function useComp2017Session() {
       });
       return true;
     },
-    [send, state.wsConnected],
+    [output, send, state.wsConnected],
   );
 
   const newClient = useCallback(() => send({ type: 'new_client' }), [send]);
@@ -91,10 +80,10 @@ export function useComp2017Session() {
   const closeClientTab = useCallback(
     (tabId: string) => {
       send({ type: 'close_tab', tabId });
-      tabHistoryRef.current.delete(tabId);
+      output.close(tabId);
       dispatch({ type: 'closeTab', tabId });
     },
-    [send],
+    [output, send],
   );
 
   const selectTab = useCallback((tabId: string) => dispatch({ type: 'selectTab', tabId }), []);
@@ -104,9 +93,10 @@ export function useComp2017Session() {
       onOpen: () => dispatch({ type: 'connected' }),
       onMessage: (msg) => {
         if (msg.type === 'output') {
-          if (msg.tabId && typeof msg.data === 'string') appendOutput(msg.tabId, msg.data);
+          if (msg.tabId && typeof msg.data === 'string') output.append(msg.tabId, msg.data);
           return;
         }
+        if (msg.type === 'tab_opened' && msg.tabId) output.open(msg.tabId);
         const action = toAction(msg);
         if (action) dispatch(action);
       },
@@ -119,7 +109,7 @@ export function useComp2017Session() {
       socket.dispose();
       socketRef.current = null;
     };
-  }, [appendOutput]);
+  }, [output]);
 
   return {
     ...state,

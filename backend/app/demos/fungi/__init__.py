@@ -13,7 +13,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from PIL import Image, ImageOps
 
 from app.demos.fungi.model_bundle import ModelRepository
-from app.demos.fungi.pipeline import FungiAnalyzer
+from app.demos.fungi.pipeline import DEFAULT_CONF_THRESHOLD, FungiAnalyzer
 
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 MIN_CONF_THRESHOLD = 0.05
@@ -101,7 +101,7 @@ class FungiDemo:
         @router.post("/analyze")
         async def analyze_fungi(
             image: UploadFile = File(...),
-            conf_threshold: float = Form(0.85),
+            conf_threshold: float = Form(DEFAULT_CONF_THRESHOLD),
             features: str | None = Form(None),
         ) -> dict[str, Any]:
             # Read at most one byte past the limit: enough to detect oversize without buffering it all.

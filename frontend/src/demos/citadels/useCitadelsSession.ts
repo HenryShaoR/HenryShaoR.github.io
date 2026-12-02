@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Terminal } from '@xterm/xterm';
 import { DemoSocket } from '../../lib/demoSocket';
 import { downloadTextFile } from '../../lib/download';
-import { ansi, createTerminal } from '../../lib/terminal';
+import { ansi, createTerminal, disposeTerminal } from '../../lib/terminal';
 import type { CitadelsClientMessage, CitadelsServerMessage } from './protocol';
 import { readSaveFile, sanitizeSaveFilename } from './saves';
 
@@ -155,7 +155,7 @@ export function useCitadelsSession() {
       dataDisposable.dispose();
       socket.dispose();
       socketRef.current = null;
-      term.dispose();
+      disposeTerminal(term);
       termRef.current = null;
     };
   }, []);

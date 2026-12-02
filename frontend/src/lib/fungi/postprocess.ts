@@ -10,6 +10,9 @@ export interface RawBox {
 
 const MIN_BOX_SIDE_PX = 8;
 const DEFAULT_ANCHORS = 6069;
+/** Same IoU cut-off as the backend (parity-tested); the Lite path keeps fewer boxes than XL. */
+export const NMS_IOU_THRESHOLD = 0.45;
+export const LITE_MAX_DETECTIONS = 12;
 
 export function iou(a: RawBox, b: RawBox): number {
   const interX1 = Math.max(a.x1, b.x1);
@@ -26,7 +29,11 @@ export function iou(a: RawBox, b: RawBox): number {
 }
 
 /** Greedy NMS: keep the most confident boxes that don't overlap a kept box above `iouThreshold`. */
-export function nonMaxSuppression(boxes: RawBox[], iouThreshold = 0.45, maxDetections = 12): RawBox[] {
+export function nonMaxSuppression(
+  boxes: RawBox[],
+  iouThreshold = NMS_IOU_THRESHOLD,
+  maxDetections = LITE_MAX_DETECTIONS,
+): RawBox[] {
   const sorted = [...boxes].sort((a, b) => b.conf - a.conf);
   const kept: RawBox[] = [];
 
