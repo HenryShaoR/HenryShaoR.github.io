@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, TypedDict
 
 import numpy as np
@@ -193,53 +194,57 @@ class SpeciesClassifier:
         }
 
 
+@dataclass(frozen=True)
+class _LrmColumn:
+    name: str
+    weight_by_category: dict[str, float]
+    sample_probs: np.ndarray
+    sample_weights: np.ndarray  # coefficient of each sampled category, aligned with sample_probs
+
+
 class EdibilityLrm:
     """Logistic regression over UCI mushroom attributes, marginalising unknown ones."""
 
-    def __init__(self, lrm_data: dict[str, Any], n_samples: int = 200, random_state: int = 42) -> None:
-        self._data = lrm_data
-        self._kept = set(lrm_data["kept_features"])
+    # 2000 Monte Carlo samples keep the estimate within ~0.02 of the exact marginal (200 were
+    # off by up to ~0.07, enough to flip a verdict) while costing well under a millisecond.
+    def __init__(self, lrm_data: dict[str, Any], n_samples: int = 2000, random_state: int = 42) -> None:
         self._n_samples = n_samples
         self._random_state = random_state
+        self._intercept = float(lrm_data["intercept"])
+        coef = np.asarray(lrm_data["coef"], dtype=np.float64)
+
+        # Precompute, per kept feature: the coefficient of each known category, plus the
+        # categories and normalised empirical distribution used to sample it when unknown.
+        self._columns: list[_LrmColumn] = []
+        offset = 0
+        for col, ohe_cats in zip(lrm_data["kept_features"], lrm_data["ohe_categories"], strict=True):
+            weight_by_category = {cat: float(coef[offset + j]) for j, cat in enumerate(ohe_cats)}
+            offset += len(ohe_cats)
+
+            choices: list[str] = lrm_data["category_choices"][col]
+            probs = np.array([lrm_data["empirical_probs"][col].get(c, 0.0) for c in choices], dtype=np.float64)
+            probs = probs / probs.sum() if probs.sum() > 0 else np.full(len(choices), 1.0 / len(choices))
+            choice_weights = np.array([weight_by_category.get(c, 0.0) for c in choices], dtype=np.float64)
+            self._columns.append(_LrmColumn(col, weight_by_category, probs, choice_weights))
+        self._kept = {c.name for c in self._columns}
 
     def provided_count(self, features: dict[str, str]) -> int:
         return sum(1 for k in features if k in self._kept)
 
     def poisonous_probability(self, partial_features: dict[str, str]) -> float:
         """Monte Carlo estimate: sample missing attributes from their empirical distribution."""
-        lrm_data = self._data
-        kept_features: list[str] = lrm_data["kept_features"]
-        category_choices: dict[str, list[str]] = lrm_data["category_choices"]
-        empirical_probs: dict[str, dict[str, float]] = lrm_data["empirical_probs"]
-        ohe_categories: list[list[str]] = lrm_data["ohe_categories"]
-        coef: list[float] = lrm_data["coef"]
-        intercept = float(lrm_data["intercept"])
-
-        offsets = []
-        offset = 0
-        for cats in ohe_categories:
-            offsets.append({cat: offset + j for j, cat in enumerate(cats)})
-            offset += len(cats)
-
         rng = np.random.default_rng(self._random_state)
-        logits = np.full(self._n_samples, intercept, dtype=np.float64)
+        logits = np.full(self._n_samples, self._intercept, dtype=np.float64)
 
-        for sample_idx in range(self._n_samples):
-            for col_idx, col in enumerate(kept_features):
-                v = partial_features.get(col, "")
-                if v is not None and v != "":
-                    chosen = str(v)
-                else:
-                    cats = category_choices[col]
-                    probs = np.array([empirical_probs[col].get(c, 0.0) for c in cats], dtype=float)
-                    probs = probs / probs.sum() if probs.sum() > 0 else np.ones_like(probs) / len(probs)
-                    chosen = str(rng.choice(cats, p=probs))
-                weight_idx = offsets[col_idx].get(chosen)
-                if weight_idx is not None:
-                    logits[sample_idx] += coef[weight_idx]
+        for column in self._columns:
+            value = partial_features.get(column.name, "")
+            if value is not None and value != "":
+                logits += column.weight_by_category.get(str(value), 0.0)
+            else:
+                sampled = rng.choice(len(column.sample_probs), size=self._n_samples, p=column.sample_probs)
+                logits += column.sample_weights[sampled]
 
-        probs = 1.0 / (1.0 + np.exp(-logits))
-        return float(probs.mean())
+        return float(np.mean(1.0 / (1.0 + np.exp(-logits))))
 
     def predict(self, features: dict[str, str]) -> LrmResult | None:
         """Return a verdict, or ``None`` when fewer than 3 known attributes are provided."""

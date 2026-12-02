@@ -134,6 +134,30 @@ def test_lrm_marginalises_missing_features_deterministically():
     assert lo < p1 < hi
 
 
+def test_lrm_monte_carlo_matches_exact_marginal():
+    """Sampled estimate must track the exact expectation over the missing features."""
+    # odor is always "f" (prob 1.0); gill-size is 50/50; habitat probs sum to 0 -> uniform.
+    exact = sum(
+        sigmoid(0.2 + 3.0 + g + h) for g in (-1.0, 1.0) for h in (0.5, -0.5)
+    ) / 4
+    assert EdibilityLrm(LRM).poisonous_probability({}) == pytest.approx(exact, abs=0.02)
+
+
+def test_lrm_tables_are_precomputed_at_init():
+    """B6: tables are built once; per-request work must not depend on the raw dict."""
+    data = {k: (v.copy() if isinstance(v, (dict, list)) else v) for k, v in LRM.items()}
+    lrm = EdibilityLrm(data)
+    before = lrm.poisonous_probability({"odor": "f", "gill-size": "n", "habitat": "d"})
+    data["coef"][:] = [0.0] * 6
+    data["category_choices"].clear()
+    assert lrm.poisonous_probability({"odor": "f", "gill-size": "n", "habitat": "d"}) == before
+
+
+def test_lrm_rejects_mismatched_tables():
+    with pytest.raises(ValueError):
+        EdibilityLrm({**LRM, "ohe_categories": LRM["ohe_categories"][:2]})
+
+
 def test_lrm_ignores_unknown_categories():
     lrm = EdibilityLrm(LRM)
     p = lrm.poisonous_probability({"odor": "zzz", "gill-size": "b", "habitat": "g"})
