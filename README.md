@@ -1,75 +1,72 @@
-# React + TypeScript + Vite
+# ruihengshao.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal website and project showcase, including three live, sandboxed project demos.
 
-Currently, two official plugins are available:
+| Part | Stack | Path |
+|---|---|---|
+| Site | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7 | `frontend/` |
+| Demo backend | FastAPI, Docker CLI, ONNX Runtime | `backend/` |
+| Deploy | GitHub Actions → Oracle VM (rsync + docker compose) | `.github/workflows/deploy.yml` |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Frontend layout (`frontend/src`)
 
 ```
+config/site.ts        site name, navigation and social links (single source)
+data/                 projects, education, skills, hobbies (content only)
+pages/                top-level routes, thin and data-driven
+components/
+  layout/             Navbar, Footer
+  ui/                 PageContainer, links, Switch, Button, Notice
+  demo/               DemoPage shell, Modal, TerminalWindow, CommandGroupList
+demos/
+  registry.ts         slug → lazily loaded demo; routes are generated from it
+  citadels/           xterm terminal for the Citadels Java CLI
+  comp2017/           multi-tab terminals for the PointerPro C server/clients
+  fungi/              live camera (browser Lite ONNX) + server XL analysis
+lib/                  framework-free helpers: DemoSocket, date, fungi/*, ...
+```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Each demo follows the same shape: `protocol.ts` (typed messages), a `use…Session`
+hook that owns transport and state, and presentational components.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**To add a demo:** create `demos/<name>/<Name>Demo.tsx`, register it in
+`demos/registry.ts`, and point the project's `demoUrl` at `/projects/<slug>/demo`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Backend layout (`backend/app`)
 
 ```
+main.py               create_app(): mounts every demo module + /api/health
+core/                 shared building blocks
+  pty_process.py      PtyProcess: subprocess on a PTY with async output
+  sandbox.py          DockerSandbox / ContainerLimits: Docker CLI wrapper
+  ws.py               WsChannel (locked JSON sends), MessageRouter (type → handler)
+  registry.py         SessionRegistry: capacity-limited live sessions
+  validation.py       SafeFilename whitelist validator
+demos/
+  citadels/           CitadelsDemo → CitadelsSession (+ SaveStore)
+  comp2017/           Comp2017Demo → Comp2017Session → TerminalTab, Comp2017Workspace, media helpers
+  fungi/              FungiDemo → FungiAnalyzer (CapDetector, SpeciesClassifier, EdibilityLrm)
+```
+
+Each demo is a class that owns its `APIRouter`, config dataclass and session registry.
+
+## Local development
+
+```bash
+# Backend (needs Docker and the runner images for the terminal demos)
+cd backend
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --reload        # http://localhost:8000
+
+# Frontend (proxies /api and /ws to :8000)
+cd frontend
+npm ci
+npm run dev
+npm run lint && npm run build
+```
+
+The fungi XL models are read from `backend/models/` (or `$FUNGI_MODELS_DIR`). The runner
+images (`citadels-runner`, `comp2017-runner`) are built from private repositories in CI;
+see `.github/workflows/deploy.yml`.
+
+Known issues awaiting a fix are tracked in [`docs/known-issues.md`](docs/known-issues.md).

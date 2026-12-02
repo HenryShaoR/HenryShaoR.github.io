@@ -1,8 +1,10 @@
+import { sortKey, yearOf, type YearMonth } from '../lib/date';
+
 export type Project = {
   slug: string;
   name: string;
-  startDate: string;
-  endDate: string;
+  startDate: YearMonth;
+  endDate: YearMonth;
   isSchool: boolean;
   tags: string[];
   shortDescription: string;
@@ -455,14 +457,16 @@ Evaluated on an NVIDIA GeForce RTX 4090 (640×640 input, 20 epochs, batch size 3
 
 /** Returns projects sorted newest-first by start date. */
 export function getProjectsSorted(): Project[] {
-  return [...projects].sort((a, b) => {
-    // Parse "2026.08" → 202608 for comparison
-    const toNum = (d: string) =>
-      d === 'Present' ? 999999 : Number(d.replace('.', ''));
-    return toNum(b.startDate) - toNum(a.startDate);
-  });
+  return [...projects].sort((a, b) => sortKey(b.startDate) - sortKey(a.startDate));
 }
 
-export function getProjectBySlug(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug);
+/** Group projects by year of start date, newest year first (input order kept within a year). */
+export function groupProjectsByYear(list: Project[]): [string, Project[]][] {
+  const map = new Map<string, Project[]>();
+  for (const p of list) {
+    const year = yearOf(p.startDate);
+    if (!map.has(year)) map.set(year, []);
+    map.get(year)!.push(p);
+  }
+  return [...map.entries()].sort(([a], [b]) => Number(b) - Number(a));
 }

@@ -1,4 +1,5 @@
 import { PageHeader } from '../components/PageHeader';
+import { PageContainer } from '../components/ui/PageContainer';
 import { hobbies, type GalleryImage, type Hobby } from '../data/hobbies';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -46,7 +47,7 @@ export function Hobbies() {
   useDocumentTitle('Hobbies');
 
   return (
-    <div className="max-w-3xl lg:max-w-5xl mx-auto px-6 pt-32 pb-28">
+    <PageContainer>
       <PageHeader title="Hobbies" description="What I get up to when I'm away from the keyboard." />
 
       <div className="flex flex-col gap-20">
@@ -75,6 +76,6 @@ export function Hobbies() {
           </section>
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }

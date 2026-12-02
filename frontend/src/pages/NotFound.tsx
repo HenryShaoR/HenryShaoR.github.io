@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { PageContainer } from '../components/ui/PageContainer';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export function NotFound() {
   useDocumentTitle('Page not found');
 
   return (
-    <div className="max-w-3xl lg:max-w-5xl mx-auto px-6 pt-40 pb-32 min-h-[70vh] flex flex-col items-start justify-center">
+    <PageContainer className="pt-40 pb-32 min-h-[70vh] flex flex-col items-start justify-center">
       <p className="eyebrow opacity-0 animate-fade-in-up">Error 404</p>
       <h1 className="mt-4 font-heading text-4xl sm:text-5xl font-semibold tracking-tight text-text opacity-0 animate-fade-in-up stagger-1">
         Page not found
@@ -21,6 +22,6 @@ export function NotFound() {
         <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
         Back home
       </Link>
-    </div>
+    </PageContainer>
   );
 }
