@@ -89,10 +89,12 @@ def test_router_parse_and_dispatch():
     assert seen == [{"type": "ping", "n": 1}]
 
 
-@pytest.mark.xfail(reason="B11: non-object JSON frames crash the session", raises=AttributeError)
-def test_router_ignores_non_object_json():
+@pytest.mark.parametrize("raw", ["[1, 2]", "42", '"text"', "null", "true"])
+def test_router_ignores_non_object_json(raw):
+    """B11: valid JSON that is not an object must not crash the session."""
     router = MessageRouter()
-    assert asyncio.run(router.dispatch(MessageRouter.parse("[1, 2]"))) is False
+    assert MessageRouter.parse(raw) == {}
+    assert asyncio.run(router.dispatch(MessageRouter.parse(raw))) is False
 
 
 def test_ws_channel_serialises_concurrent_sends():

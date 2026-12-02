@@ -42,12 +42,13 @@ class MessageRouter:
         self._handlers[msg_type] = handler
 
     @staticmethod
-    def parse(raw: str) -> Any:
-        """Decode a JSON frame; malformed JSON becomes an empty (unhandled) message."""
+    def parse(raw: str) -> Message:
+        """Decode a JSON frame; malformed JSON or non-object payloads become an empty (unhandled) message."""
         try:
-            return json.loads(raw)
+            msg = json.loads(raw)
         except json.JSONDecodeError:
             return {}
+        return msg if isinstance(msg, dict) else {}
 
     async def dispatch(self, msg: Message) -> bool:
         """Run the handler for ``msg['type']``; returns whether one was registered."""

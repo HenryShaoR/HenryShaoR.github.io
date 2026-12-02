@@ -219,6 +219,7 @@ def test_comp2017_ws_session_lifecycle():
         assert ready["sessionId"] in demo.sessions
         ws.send_text(json.dumps({"type": "ping"}))
         ws.send_text("not json")
+        ws.send_text("[1, 2]")  # B11: non-object JSON must not end the session
         ws.send_text(json.dumps({"type": "new_client"}))
         assert ws.receive_json() == {"type": "error", "message": "Start the server before adding a client."}
     assert len(demo.sessions) == 0
