@@ -81,6 +81,10 @@ class Comp2017Session:
             await asyncio.to_thread(self.workspace.start)
             self.container_started = True
         else:
+            # Silence the old tabs first: killing their processes makes them hit EOF, and their
+            # exit notices would otherwise reach the browser after it has reset the tab list.
+            for tab in self.tabs.values():
+                tab.silence()
             await asyncio.to_thread(self.workspace.kill_sandbox_processes)
             await self.close_all_tabs()
 

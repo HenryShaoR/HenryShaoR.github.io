@@ -256,8 +256,9 @@ def test_input_to_closed_pty_does_not_raise(fake_ptys):
     run(main())
 
 
-@pytest.mark.xfail(reason="B12: restart leaks the old server's exit notice into the new server tab")
 def test_restart_does_not_leak_old_exit_notices(fake_ptys):
+    """B12: the old server's exit notice used to appear at the top of the new Server tab."""
+
     async def main():
         session, channel, sandbox = make_session()
         await start_with_client(session, fake_ptys)
@@ -269,6 +270,7 @@ def test_restart_does_not_leak_old_exit_notices(fake_ptys):
 
         def kill():
             for pty in old_ptys:
+                loop.call_soon_threadsafe(pty.emit, "Killed\r\n")
                 loop.call_soon_threadsafe(pty.eof, 137)
 
         session.workspace.kill_sandbox_processes = kill  # type: ignore[method-assign]
@@ -278,4 +280,7 @@ def test_restart_does_not_leak_old_exit_notices(fake_ptys):
         return channel.sent[before:]
 
     after_restart = run(main())
-    assert not [m for m in after_restart if m["type"] == "tab_exited"]
+    assert after_restart == [
+        {"type": "tab_opened", "tabId": "server", "kind": "server", "title": "Server"},
+        {"type": "output", "tabId": "server", "data": f"{PROMPT}./animate_server 2\r\n"},
+    ]
