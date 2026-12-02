@@ -13,6 +13,16 @@ Message = dict[str, Any]
 MessageHandler = Callable[[Message], Awaitable[None]]
 
 
+def coerce_int(value: object, default: int) -> int:
+    """Best-effort int from untrusted JSON (ints, floats, numeric strings); ``default`` otherwise."""
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)  # type: ignore[call-overload]
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
 class WsChannel:
     """Wraps a WebSocket so concurrent tasks can send JSON without interleaving frames."""
 

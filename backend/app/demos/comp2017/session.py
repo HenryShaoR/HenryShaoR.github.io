@@ -13,7 +13,7 @@ from fastapi import WebSocket
 
 from app.core.pty_process import PtyProcess
 from app.core.sandbox import DockerSandbox
-from app.core.ws import Message, WsChannel
+from app.core.ws import Message, WsChannel, coerce_int
 from app.demos.comp2017.config import Comp2017Config
 from app.demos.comp2017.media import sanitize_users_txt
 from app.demos.comp2017.terminal_tab import (
@@ -175,7 +175,9 @@ class Comp2017Session:
     async def write_input(self, tab_id: str, data: str) -> None:
         tab = self.tabs.get(tab_id)
         if tab and tab.accepts_input and data:
-            await asyncio.to_thread(tab.pty.write, data.encode("utf-8"))
+            # The process can exit between the check and the write; losing the keystrokes is fine.
+            with contextlib.suppress(OSError):
+                await asyncio.to_thread(tab.pty.write, data.encode("utf-8"))
 
     def resize(self, rows: int, cols: int) -> None:
         self.cols = cols
@@ -188,7 +190,7 @@ class Comp2017Session:
     # ── Message handlers (see Comp2017Demo for the router) ──────────────
 
     async def handle_start_server(self, msg: Message) -> None:
-        pool_size = int(msg.get("poolSize", self._config.default_pool_size))
+        pool_size = coerce_int(msg.get("poolSize"), self._config.default_pool_size)
         users_txt = str(msg.get("usersTxt", ""))
         try:
             await self.start_server(pool_size, users_txt)
@@ -205,9 +207,7 @@ class Comp2017Session:
         await self.write_input(str(msg.get("tabId", "")), str(msg.get("data", "")))
 
     async def handle_resize(self, msg: Message) -> None:
-        cols = int(msg.get("cols", self.cols))
-        rows = int(msg.get("rows", self.rows))
-        self.resize(rows=rows, cols=cols)
+        self.resize(rows=coerce_int(msg.get("rows"), self.rows), cols=coerce_int(msg.get("cols"), self.cols))
 
     async def handle_close_tab(self, msg: Message) -> None:
         await self.close_client_tab(str(msg.get("tabId", "")))

@@ -213,17 +213,27 @@ def test_start_server_failure_is_reported(fake_ptys):
 # ── Known bugs (strict xfail: they start failing once fixed) ────────────
 
 
-@pytest.mark.xfail(reason="B2: non-numeric poolSize/cols/rows raise and kill the session", raises=ValueError)
-def test_bad_numbers_do_not_raise(fake_ptys):
+def test_bad_numbers_fall_back_instead_of_raising(fake_ptys):
+    """B2: non-numeric poolSize/cols/rows used to raise and kill the session."""
+
     async def main():
         session, _, _ = make_session()
         await session.handle_resize({"cols": "wide", "rows": 10})
+        size_after_bad = (session.rows, session.cols)
+        await session.handle_resize({"cols": "132", "rows": None})
+        await session.handle_start_server({"poolSize": "lots", "usersTxt": ""})
+        return session, size_after_bad
 
-    run(main())
+    session, size_after_bad = run(main())
+    assert size_after_bad == (10, 100)  # bad cols keeps the previous value
+    assert (session.rows, session.cols) == (10, 132)
+    assert session.pool_size == 4  # default pool size
+    assert fake_ptys[0].argv[-1] == "4"
 
 
-@pytest.mark.xfail(reason="B3: writing to a just-closed PTY raises OSError", raises=OSError)
 def test_input_to_closed_pty_does_not_raise(fake_ptys):
+    """B3: a write racing with process exit used to raise OSError and kill the session."""
+
     async def main():
         session, _, _ = make_session()
         await start_with_client(session, fake_ptys)

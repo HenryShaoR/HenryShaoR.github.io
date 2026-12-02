@@ -7,7 +7,7 @@ from app.core.pty_process import PtyProcess
 from app.core.registry import SessionRegistry
 from app.core.sandbox import ContainerLimits, DockerSandbox
 from app.core.validation import SafeFilename
-from app.core.ws import MessageRouter, WsChannel
+from app.core.ws import MessageRouter, WsChannel, coerce_int
 
 # ── SafeFilename ────────────────────────────────────────────────────────
 
@@ -95,6 +95,15 @@ def test_router_ignores_non_object_json(raw):
     router = MessageRouter()
     assert MessageRouter.parse(raw) == {}
     assert asyncio.run(router.dispatch(MessageRouter.parse(raw))) is False
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(8, 8), (3.9, 3), ("12", 12), (" 7 ", 7), (-2, -2), ("abc", 4), (None, 4), ([1], 4), ({}, 4),
+     (True, 4), (float("inf"), 4), (float("nan"), 4), ("1e3", 4)],
+)
+def test_coerce_int(value, expected):
+    assert coerce_int(value, 4) == expected
 
 
 def test_ws_channel_serialises_concurrent_sends():
