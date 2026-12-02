@@ -3,6 +3,7 @@ import { listWorkspaceFiles, uploadSprite, videoDownloadUrl, videoStreamUrl } fr
 import { toArgbUint32 } from './argb';
 import { initialSessionState, sessionReducer, type SessionAction, type SessionState } from './sessionReducer';
 import { splitVisibleTabs } from './tabLayout';
+import { TabOutputBuffer } from './TabOutputBuffer';
 
 const reduce = (actions: SessionAction[], state: SessionState = initialSessionState) =>
   actions.reduce(sessionReducer, state);
@@ -83,6 +84,78 @@ describe('sessionReducer', () => {
   it('connection errors do not stop the starting spinner', () => {
     const s = reduce([{ type: 'startServer' }, { type: 'connectionError', message: 'x' }]);
     expect(s.startingServer).toBe(true);
+  });
+});
+
+describe('TabOutputBuffer (B9)', () => {
+  const sink = () => {
+    const written: string[] = [];
+    return { written, write: (d: string) => written.push(d) };
+  };
+
+  it('replays history to a pane that mounts later, then streams live', () => {
+    const buf = new TabOutputBuffer();
+    buf.append('server', 'a');
+    buf.append('server', 'b');
+    const pane = sink();
+    buf.attach('server', pane);
+    buf.append('server', 'c');
+    expect(pane.written).toEqual(['a', 'b', 'c']);
+    buf.attach('server', null);
+    buf.append('server', 'd');
+    expect(pane.written).toEqual(['a', 'b', 'c']);
+    expect(buf.size('server')).toBe(4);
+  });
+
+  it('drops late output for a closed tab instead of resurrecting its buffer', () => {
+    const buf = new TabOutputBuffer();
+    buf.append('client-2', 'hello');
+    buf.close('client-2');
+    buf.append('client-2', '[Process exited with code -15 — terminal deactivated]');
+    expect(buf.size('client-2')).toBe(0);
+  });
+
+  it('accepts output again when the id is reopened or after a reset', () => {
+    const buf = new TabOutputBuffer();
+    buf.close('client-1');
+    buf.open('client-1');
+    buf.append('client-1', 'x');
+    expect(buf.size('client-1')).toBe(1);
+    buf.close('client-1');
+    buf.reset();
+    buf.append('client-1', 'y');
+    expect(buf.size('client-1')).toBe(1);
+  });
+});
+
+describe('closing tabs in the overflow menu (B9)', () => {
+  const many = reduce([server, client(1), client(2), client(3), client(4)].map((tab) => ({ type: 'tabOpened', tab }) as const));
+
+  it('closing a hidden, inactive tab keeps the active tab', () => {
+    const s = reduce([{ type: 'selectTab', tabId: 'client-1' }, { type: 'closeTab', tabId: 'client-3' }], many);
+    expect(s.activeTabId).toBe('client-1');
+    expect(s.tabs.map((t) => t.tabId)).toEqual(['server', 'client-1', 'client-2', 'client-4']);
+  });
+
+  it('closing the active tab keeps a valid tab active and visible', () => {
+    const s = reduce([{ type: 'selectTab', tabId: 'client-4' }, { type: 'closeTab', tabId: 'client-4' }], many);
+    expect(s.tabs.some((t) => t.tabId === s.activeTabId)).toBe(true);
+    const { visibleTabs } = splitVisibleTabs(s.tabs, s.activeTabId, 3);
+    expect(visibleTabs.map((t) => t.tabId)).toContain(s.activeTabId);
+  });
+
+  it('uses the latest state, not a stale snapshot, across consecutive closes', () => {
+    const s = reduce(
+      [
+        { type: 'selectTab', tabId: 'client-4' },
+        { type: 'closeTab', tabId: 'client-4' },
+        { type: 'closeTab', tabId: 'client-3' },
+        { type: 'closeTab', tabId: 'client-2' },
+      ],
+      many,
+    );
+    expect(s.tabs.map((t) => t.tabId)).toEqual(['server', 'client-1']);
+    expect(s.activeTabId).toBe('client-1');
   });
 });
 
