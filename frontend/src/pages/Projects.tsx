@@ -1,84 +1,63 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { clsx } from 'clsx';
-import { getProjectsSorted, type Project } from '../data/projects';
-import { formatRange } from '../lib/format';
+import { getProjectsSorted, groupProjectsByYear, type Project } from '../data/projects';
+import { formatRange } from '../lib/date';
 import { PageHeader } from '../components/PageHeader';
 import { Tag } from '../components/Tag';
+import { PageContainer } from '../components/ui/PageContainer';
+import { Switch } from '../components/ui/Switch';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const MAX_CARD_TAGS = 5;
-
-/** Group projects by year of start date, newest first. */
-function groupByYear(projects: Project[]): [string, Project[]][] {
-  const map = new Map<string, Project[]>();
-  for (const p of projects) {
-    const year = p.startDate.split('.')[0];
-    if (!map.has(year)) map.set(year, []);
-    map.get(year)!.push(p);
-  }
-  return [...map.entries()].sort(([a], [b]) => Number(b) - Number(a));
-}
 
 export function Projects() {
   useDocumentTitle('Projects');
   const [showSchool, setShowSchool] = useState(true);
   const allProjects = getProjectsSorted();
   const visibleProjects = showSchool ? allProjects : allProjects.filter((p) => !p.isSchool);
-  const grouped = groupByYear(visibleProjects);
+  const grouped = groupProjectsByYear(visibleProjects);
 
   return (
-    <div className="max-w-3xl lg:max-w-5xl mx-auto px-6 pt-32 pb-28">
-      <PageHeader
-        title="Projects"
-        description={<>A timeline of things I worked on.</>}
-      >
-        <label className="inline-flex items-center gap-3 cursor-pointer select-none self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setShowSchool((v) => !v)}
-            role="switch"
-            aria-checked={showSchool}
-            className={clsx(
-              'relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors duration-200',
-              showSchool ? 'bg-primary' : 'bg-border-hover',
-            )}
-          >
-            <span
-              className={clsx(
-                'absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200',
-                showSchool && 'translate-x-4',
-              )}
-            />
-          </button>
-          <span className="text-sm text-text-secondary">Show school projects</span>
-        </label>
+    <PageContainer>
+      <PageHeader title="Projects" description={<>A timeline of things I worked on.</>}>
+        <Switch
+          checked={showSchool}
+          onChange={setShowSchool}
+          label="Show school projects"
+          className="self-start sm:self-auto"
+        />
       </PageHeader>
 
       {/* Timeline */}
       <div className="opacity-0 animate-fade-in-up stagger-2">
         {grouped.map(([year, yearProjects], gi) => (
-          <section key={year} className={gi > 0 ? 'mt-14' : ''} aria-label={year}>
-            {/* Year label */}
-            <div className="flex items-center gap-4 mb-6">
-              <span className="font-mono text-sm font-medium text-text">{year}</span>
-              <div className="flex-1 h-px bg-border" />
-              <span className="font-mono text-xs text-text-tertiary">
-                {yearProjects.length} {yearProjects.length === 1 ? 'project' : 'projects'}
-              </span>
-            </div>
-
-            {/* Project cards for this year */}
-            <div className="relative ml-1 pl-7 border-l border-border flex flex-col gap-4">
-              {yearProjects.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
-              ))}
-            </div>
-          </section>
+          <YearSection key={year} year={year} projects={yearProjects} first={gi === 0} />
         ))}
       </div>
-    </div>
+    </PageContainer>
+  );
+}
+
+function YearSection({ year, projects, first }: { year: string; projects: Project[]; first: boolean }) {
+  return (
+    <section className={first ? '' : 'mt-14'} aria-label={year}>
+      {/* Year label */}
+      <div className="flex items-center gap-4 mb-6">
+        <span className="font-mono text-sm font-medium text-text">{year}</span>
+        <div className="flex-1 h-px bg-border" />
+        <span className="font-mono text-xs text-text-tertiary">
+          {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+        </span>
+      </div>
+
+      {/* Project cards for this year */}
+      <div className="relative ml-1 pl-7 border-l border-border flex flex-col gap-4">
+        {projects.map((project) => (
+          <ProjectCard key={project.slug} project={project} />
+        ))}
+      </div>
+    </section>
   );
 }
 

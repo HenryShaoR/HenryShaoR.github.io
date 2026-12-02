@@ -1,40 +1,15 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Github, Linkedin } from '../components/Icons';
+import { SOCIAL_LINKS } from '../config/site';
+import { skills } from '../data/skills';
+import { ExternalLink } from '../components/ui/links';
+import { PageContainer } from '../components/ui/PageContainer';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-
-const skills = [
-  {
-    title: 'Python',
-    description:
-      'Building robust tools and applications with Python - from scripting to data-driven solutions.',
-  },
-  {
-    title: 'System Programming',
-    description:
-      'Low-level development close to hardware - performance-critical code, memory management, and OS internals.',
-  },
-  {
-    title: 'Object-Oriented Programming',
-    description:
-      'Designing clean, maintainable architectures with SOLID principles and effective design patterns.',
-  },
-  {
-    title: 'Full-stack Development',
-    description:
-      'End-to-end web applications - from responsive front-ends to scalable back-end APIs and databases.',
-  },
-];
-
-const socials = [
-  { href: 'https://github.com/HenryShaoR', label: 'GitHub', Icon: Github },
-  { href: 'https://www.linkedin.com/in/ruihengshao', label: 'LinkedIn', Icon: Linkedin },
-];
 
 export function Home() {
   useDocumentTitle();
 
   return (
-    <div className="max-w-3xl lg:max-w-5xl mx-auto px-6 pt-36 sm:pt-44 pb-28">
+    <PageContainer className="pt-36 sm:pt-44 pb-28">
       {/* ── Hero ── */}
       <section>
         <p className="eyebrow opacity-0 animate-fade-in-up">Hello, I&rsquo;m</p>
@@ -56,18 +31,16 @@ export function Home() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 mt-9 opacity-0 animate-fade-in-up stagger-3">
-          {socials.map(({ href, label, Icon }) => (
-            <a
+          {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+            <ExternalLink
               key={label}
               href={href}
-              target="_blank"
-              rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 pl-4 pr-3.5 py-2 rounded-full card card-hover text-sm font-medium text-text-secondary hover:text-text"
             >
               <Icon className="w-4 h-4" />
               {label}
               <ArrowUpRight className="w-3.5 h-3.5 text-text-tertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            </ExternalLink>
           ))}
         </div>
       </section>
@@ -90,6 +63,6 @@ export function Home() {
           ))}
         </div>
       </section>
-    </div>
+    </PageContainer>
   );
 }

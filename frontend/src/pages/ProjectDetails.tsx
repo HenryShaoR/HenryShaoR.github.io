@@ -1,12 +1,24 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { type Project } from '../data/projects';
 import { Github } from '../components/Icons';
 import { Tag } from '../components/Tag';
-import { formatRange } from '../lib/format';
+import { BackLink, ExternalLink, SmartLink } from '../components/ui/links';
+import { formatRange } from '../lib/date';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const PROSE_CLASSES = [
+  'mt-10 opacity-0 animate-fade-in-up stagger-3',
+  'prose prose-neutral max-w-none',
+  'prose-p:text-text-secondary prose-p:leading-relaxed',
+  'prose-li:text-text-secondary prose-li:my-1.5 prose-li:marker:text-text-tertiary',
+  'prose-headings:font-heading prose-headings:font-semibold prose-headings:text-text prose-headings:tracking-tight',
+  'prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-3',
+  'prose-strong:text-text prose-strong:font-semibold',
+  'prose-a:text-primary prose-a:no-underline hover:prose-a:underline',
+  'prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:text-text prose-code:bg-bg-alt prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none',
+].join(' ');
 
 function MetaItem({ label, children }: { label?: string; children: ReactNode }) {
   return (
@@ -17,58 +29,41 @@ function MetaItem({ label, children }: { label?: string; children: ReactNode }) 
   );
 }
 
+function ProjectLinks({ project }: { project: Project }) {
+  if (!project.githubUrl && !project.demoUrl) return null;
+  return (
+    <div className="flex flex-wrap gap-2 ">
+      {project.githubUrl && (
+        <ExternalLink
+          href={project.githubUrl}
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full card card-hover text-sm font-medium text-text-secondary hover:text-text"
+        >
+          <Github className="h-4 w-4" />
+          GitHub
+        </ExternalLink>
+      )}
+      {project.demoUrl && (
+        <SmartLink
+          href={project.demoUrl}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-sm font-medium shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors duration-200"
+        >
+          View Project
+          <ArrowUpRight className="h-4 w-4" />
+        </SmartLink>
+      )}
+    </div>
+  );
+}
+
 export function ProjectDetails({ project }: { project: Project }) {
   useDocumentTitle(project.name);
-  const hasLinks = Boolean(project.githubUrl || project.demoUrl);
 
   return (
     <article className="max-w-5xl mx-auto px-6 pt-32 pb-28">
       {/* Back link */}
       <div className="flex opacity-0 animate-fade-in-up items-center justify-between">
-        <Link
-          to="/projects"
-          className="group inline-flex items-center gap-1.5 text-sm text-text-tertiary hover:text-text transition-colors duration-200"
-        >
-          <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
-          All projects
-        </Link>
-
-        {hasLinks && (
-          <div className="flex flex-wrap gap-2 ">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full card card-hover text-sm font-medium text-text-secondary hover:text-text"
-              >
-                <Github className="h-4 w-4" />
-                GitHub
-              </a>
-            )}
-            {project.demoUrl && (
-              project.demoUrl.startsWith('/') && project.demoUrl !== '/' ? (
-                <Link
-                  to={project.demoUrl}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-sm font-medium shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors duration-200"
-                >
-                  View Project
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              ) : (
-                <a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-sm font-medium shadow-sm shadow-primary/25 hover:bg-primary-dark transition-colors duration-200"
-                >
-                  View Project
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              )
-            )}
-          </div>
-        )}
+        <BackLink to="/projects">All projects</BackLink>
+        <ProjectLinks project={project} />
       </div>
 
       {/* Header */}
@@ -110,19 +105,7 @@ export function ProjectDetails({ project }: { project: Project }) {
       </div>
 
       {/* Article body */}
-      <div
-        className={[
-          'mt-10 opacity-0 animate-fade-in-up stagger-3',
-          'prose prose-neutral max-w-none',
-          'prose-p:text-text-secondary prose-p:leading-relaxed',
-          'prose-li:text-text-secondary prose-li:my-1.5 prose-li:marker:text-text-tertiary',
-          'prose-headings:font-heading prose-headings:font-semibold prose-headings:text-text prose-headings:tracking-tight',
-          'prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-3',
-          'prose-strong:text-text prose-strong:font-semibold',
-          'prose-a:text-primary prose-a:no-underline hover:prose-a:underline',
-          'prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:text-text prose-code:bg-bg-alt prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none',
-        ].join(' ')}
-      >
+      <div className={PROSE_CLASSES}>
         <ReactMarkdown>{project.fullDescription}</ReactMarkdown>
       </div>
     </article>
