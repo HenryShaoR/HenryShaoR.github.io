@@ -1,5 +1,7 @@
+import { ExternalLink as ExternalLinkIcon } from 'lucide-react';
 import { CommandGroupList } from '../../components/demo/CommandGroupList';
 import { Modal } from '../../components/demo/Modal';
+import { ExternalLink } from '../../components/ui/links';
 import { toArgbUint32 } from './argb';
 import { COMMAND_GROUPS, QUICKSTART_SCRIPT } from './commands';
 
@@ -76,6 +78,17 @@ export function HelpModal({
         </div>
 
         <CommandGroupList groups={COMMAND_GROUPS} />
+
+        <div>
+          <h3 className="eyebrow mb-2">Documentation</h3>
+          <ExternalLink
+            href="https://github.com/HenryShaoR/COMP2017-P2#readme"
+            className="flex items-center justify-between rounded-xl border border-border bg-bg/50 px-3.5 py-2.5 text-sm font-medium text-text hover:border-border-hover hover:bg-surface-hover transition-colors"
+          >
+            <span>Project README: Operations, Output & Errors</span>
+            <ExternalLinkIcon className="h-4 w-4 text-text-tertiary" />
+          </ExternalLink>
+        </div>
       </div>
     </Modal>
   );
