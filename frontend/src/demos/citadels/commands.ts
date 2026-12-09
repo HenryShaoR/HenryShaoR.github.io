@@ -51,7 +51,7 @@ export const COMMAND_GROUPS: CommandGroup[] = [
 export const RULES_LINKS = [
   {
     label: 'Project README: Commands, Output & Errors',
-    href: 'https://github.com/HenryShaoR/INFO1113Assignment2#readme',
+    href: 'https://github.com/HenryShaoR/info1113-citadels#readme',
   },
   {
     label: 'Citadels Game Rules Overview (Wikipedia)',

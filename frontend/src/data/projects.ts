@@ -67,7 +67,7 @@ Try exploring the two seeded worlds (**The Shattered Isles of Aethelgard** and *
 
 *Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Technical Lead & Project Manager',
-    githubUrl: 'https://github.com/HenryShaoR/SOFT3888',
+    githubUrl: 'https://github.com/HenryShaoR/soft3888-open-worlds',
     demoUrl: 'https://openworld.ruihengshao.com',
   },
   {
@@ -122,7 +122,7 @@ Browse the 6 seeded catalog editions (\`Designing Data-Intensive Applications\`,
 
 *Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Developer & Testing Lead',
-    githubUrl: 'https://github.com/HenryShaoR/ELEC5619',
+    githubUrl: 'https://github.com/HenryShaoR/elec5619-open-books',
     demoUrl: 'https://openbooks.ruihengshao.com',
   },
   {
@@ -176,7 +176,7 @@ Browse 28 seeded campus listings, test real-time buyer–seller WebSocket chat a
 
 *Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Technical Lead & Full-Stack Developer',
-    githubUrl: 'https://github.com/HenryShaoR/ELEC3609',
+    githubUrl: 'https://github.com/HenryShaoR/elec3609-uni-market',
     demoUrl: 'https://unimarket.ruihengshao.com',
   },
   {
@@ -280,7 +280,7 @@ As Lead ML Engineer, I architected the three-stage detection, classification, an
 ### Live Demo
 Try the interactive hybrid AI demo directly in your browser using **ONNX Runtime Web** (Lite YOLOv8 detection + 169-species classification on uploaded photos or live camera), or capture a frame for full-resolution **Server XL** inference and 13-feature **Logistic Regression** edibility scoring.`,
     role: 'Lead ML Engineer',
-    githubUrl: 'https://github.com/HenryShaoR/MushroomClassification',
+    githubUrl: 'https://github.com/HenryShaoR/mushroom-classification',
     demoUrl: '/projects/mushroom-detection/demo',
   },
   {
@@ -331,7 +331,7 @@ Read the seeded articles (\`Designing Resilient Real-Time Systems\` and \`Welcom
 
 *Demo databases reset daily at \`03:00 UTC\`.*`,
     role: 'Full-Stack Developer',
-    githubUrl: 'https://github.com/HenryShaoR/OAText',
+    githubUrl: 'https://github.com/HenryShaoR/oatext',
     demoUrl: 'https://oatext.ruihengshao.com',
   },
   {
@@ -372,7 +372,7 @@ Read the seeded articles (\`Designing Resilient Real-Time Systems\` and \`Welcom
 ### Live Demo
 Play an interactive match against 3–6 heuristic AI opponents directly in the browser via an \`xterm.js\` web terminal backed by an isolated ephemeral Docker container (\`256 MB RAM\`, \`network: none\`), complete with an in-page Help reference for CLI input formats and game rules and live mid-game JSON state serialization (\`save demo.json\` / \`load demo.json\`).`,
     role: 'Sole Developer',
-    githubUrl: 'https://github.com/HenryShaoR/INFO1113Assignment2',
+    githubUrl: 'https://github.com/HenryShaoR/info1113-citadels',
     demoUrl: '/projects/citadel-game/demo',
   },
   {
@@ -413,7 +413,7 @@ Play an interactive match against 3–6 heuristic AI opponents directly in the b
 ### Live Demo
 Configure \`pool_size\` and \`users.txt\`, run \`animate_server\` alongside multiple concurrent \`animate_client\` terminals inside an isolated Docker sandbox communicating over POSIX signals and named FIFOs, upload custom sprites (auto-converted to ARGB32 BMPv5), and stream generated FFmpeg MP4 animations right in your browser.`,
     role: 'Sole Developer',
-    githubUrl: 'https://github.com/HenryShaoR/COMP2017-P2',
+    githubUrl: 'https://github.com/HenryShaoR/comp2017-p2',
     demoUrl: '/projects/pointerpro-animate-service/demo',
   },
   {

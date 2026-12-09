@@ -82,7 +82,7 @@ export function HelpModal({
         <div>
           <h3 className="eyebrow mb-2">Documentation</h3>
           <ExternalLink
-            href="https://github.com/HenryShaoR/COMP2017-P2#readme"
+            href="https://github.com/HenryShaoR/comp2017-p2#readme"
             className="flex items-center justify-between rounded-xl border border-border bg-bg/50 px-3.5 py-2.5 text-sm font-medium text-text hover:border-border-hover hover:bg-surface-hover transition-colors"
           >
             <span>Project README: Operations, Output & Errors</span>
