@@ -16,6 +16,44 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: 'ai-race-engineer',
+    name: 'AI Race Engineer',
+    startDate: '2026.11',
+    endDate: '2026.12',
+    isSchool: false,
+    tags: [
+      'Python',
+      'SQLite',
+      'Gemini',
+      'OpenAI',
+      'UDP',
+      'React',
+      'TypeScript',
+      'WebSockets',
+      'Win32 Shared Memory',
+      'uPlot',
+    ],
+    shortDescription:
+      'A local real-time AI voice race engineer for sim racing featuring multi-sim telemetry ingestion, Gemini Live / OpenAI Realtime push-to-talk radio, deterministic safety callouts, and a live telemetry web dashboard.',
+    fullDescription: `**AI Race Engineer** is a local, low-latency voice race engineer for Windows sim racing that ingests live telemetry at 20 Hz, proactively calls out track hazards, flags, penalties, fuel margins, and tyre wear over the radio, and answers mid-race strategy questions via push-to-talk across **F1 25 / F1 26**, **Assetto Corsa**, **Assetto Corsa Competizione**, **rFactor 2**, **Le Mans Ultimate**, and **Automobilista 2**.
+
+### Multi-Process Telemetry & Canonical Data Pipeline
+- **Two-Process SQLite WAL Architecture**: Decouples the 20 Hz \`sampler\` process from the \`app\` (voice engineer and tool harness) process across a shared **SQLite (WAL)** database with strict per-process table ownership, isolating telemetry capture from audio and LLM latency so either process can restart mid-race without dropping samples.
+- **Multi-Transport Game Ingestion**: Pluggable \`TelemetryBuffer\` implementations supporting **UDP packet streams** (\`UdpBuffer\` for F1 25/26), **Win32 Shared Memory** (\`ShmBuffer\` with per-block consistency checks, torn-read protection, and stalled-block reopening for AC, rF2, LMU, and AMS2), **Composite Transports** (\`CompositeBuffer\` combining shared memory with ACC's UDP Broadcasting API and an embedded Python 3.3 Assetto Corsa companion app), and deterministic binary \`.rec\` **Session Replay** (\`ReplayBuffer\`).
+- **Declarative Decoding & Field Provenance**: Data-driven \`FieldMapDecoder\` mappings and composable \`FrameOverride\` trackers normalize heterogeneous game structs into a game-agnostic \`CanonicalFrame\` with explicit per-field provenance (\`native\`, \`derived\`, \`unavailable\`), allowing downstream event rules and LLM tools to automatically adapt to each simulator's telemetry capabilities.
+
+### Real-Time Voice Radio, Tool Calling & Scheduling
+- **Dual Voice Architectures (\`VoiceBackend\`)**: Supports low-latency speech-to-speech WebSocket radio via **Google Gemini Live** and **OpenAI Realtime** (\`RealtimeBackend\` with automatic session resync and custom racing vocabulary hints), alongside a modular **Turn-Based Pipeline** (\`TurnBasedBackend\` combining streaming or batch Gemini, OpenAI, or local GPU **Faster-Whisper** STT; Gemini, OpenAI, **Ollama**, or **OpenRouter** tool-calling LLMs; and sentence-chunked Gemini or local **Piper** ONNX TTS).
+- **Strategist vs. Spotter Scheduling**: \`TurnScheduler\` and \`EventPolicy\` split time-critical alerts (flags, penalties, low fuel, damage) handled via instant deterministic pre-synthesized audio callouts from strategic judgment calls (pit windows, tyre degradation, pace, rival gaps) answered by the LLM through 15 capability-filtered harness tools (including \`get_race_summary\`, \`get_tyre_status\`, \`get_fuel_status\`, \`get_pit_rejoin_estimate\`, \`get_gap_to\`, \`get_lap_times\`, and live event subscription controls).
+- **Native Win32 Audio & Push-to-Talk**: Low-level Win32 \`waveIn\`/\`waveOut\` audio streaming with an in-memory pre-roll ring buffer, tail padding, adaptive cockpit-noise silence gating, global keyboard hotkeys, and DirectInput/WinMM steering-wheel button bindings with mid-speech barge-in cancellation.
+
+### Local Web Dashboard & Architectural Rigor
+- **Live Dashboard & Session Explorer (\`racing-gui\`)**: Local **aiohttp** + **React 18**, **TypeScript**, **Zustand**, and **uPlot** web interface supervising sampler and engineer subprocesses, streaming live standings, tyre/fuel telemetry, radio transcripts, event policy decisions, and circuit track maps, with host-enforced read-only LAN viewer mode (\`@viewer_allowed\`) and Origin/Host DNS-rebinding protection for secondary screens and tablets.
+- **Enforced Layering & Golden Snapshot Testing**: Automated architecture tests (\`test_architecture.py\`) enforce package boundaries, zero cross-module private access, and simulator isolation, backed by per-simulator synthetic golden session snapshots (\`tests/golden/\`), \`libclang\` C-header struct layout verification (\`racing-layout-check\`), \`mypy\` static type checking, and strict \`ruff\` complexity budgets.`,
+    role: 'Architect, Developed with Claude Code',
+    githubUrl: 'https://github.com/HenryShaoR/ai-race-engineer',
+  },
+  {
     slug: 'openworld',
     name: 'OpenWorld',
     startDate: '2026.08',
